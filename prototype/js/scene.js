@@ -3,10 +3,10 @@ function blob(cx, cy, rx, ry, seed = 1, rough = .05, sq = 2.6, n = 72) {
   const R = rng(seed), h = [1, 2, 3, 4].map(() => [R() * TAU, R()]);
   return Array.from({ length: n }, (_, i) => { const a = i / n * TAU, c = Math.cos(a), s = Math.sin(a), q = 1 / Math.pow(Math.abs(c) ** sq + Math.abs(s) ** sq, 1 / sq), k = 1 + h.reduce((m, [p, w], j) => m + Math.sin(a * (j + 2) + p) * w * rough, 0); return [cx + c * q * rx * k, cy + s * q * ry * k]; });
 }
-const SKY = { day: { top: '#bfeee6', mid: '#57c3cc', low: '#1f8fae', night: 0 }, dusk: { top: '#ffc3a0', mid: '#7f84c9', low: '#27497f', night: .62 } };
+const SKY = { day: { top: '#bfeee6', mid: '#57c3cc', low: '#1f8fae', night: 0 }, dusk: { top: '#ffd2a8', mid: '#a79be0', low: '#4a78b8', night: .62 } };
 
 function sea(g, w, h, t, sky, horizon = 0) {
-  const k = g.createLinearGradient(0, 0, 0, h); k.addColorStop(0, sky.top); k.addColorStop(horizon ? .34 : .05, sky.mid); k.addColorStop(1, sky.low); g.fillStyle = k; g.fillRect(0, 0, w, h);
+  const k = g.createLinearGradient(0, 0, 0, h); k.addColorStop(0, horizon ? sky.top : sky.mid); k.addColorStop(horizon ? .34 : .05, sky.mid); k.addColorStop(1, sky.low); g.fillStyle = k; g.fillRect(0, 0, w, h);
   if (horizon) { const hz = h * .17; g.save(); g.globalAlpha = .5; for (let i = 0; i < 7; i++) { const x = (i * .173 + .03) * w, b = 90 + (i * 53) % 90, e = 18 + (i * 31) % 34; g.beginPath(); g.moveTo(x - b, hz); g.quadraticCurveTo(x - b * .4, hz - e, x - b * .1, hz - e * 1.1); g.quadraticCurveTo(x + b * .5, hz - e * .9, x + b, hz); g.closePath(); g.fillStyle = mix(sky.top, sky.mid, .55); g.fill(); } g.fillStyle = rgba(lite(sky.top, .5), .6); g.fillRect(0, hz, w, 2); g.restore(); }
   const R = rng(7), y0 = horizon ? h * .19 : 0;
   for (let i = 0; i < 170; i++) { const a = R() * w, b = y0 + R() * (h - y0), q = R() * TAU, l = (7 + R() * 20) * (.5 + (b - y0) / h * .7), m = Math.sin(t * .8 + q); if (m < 0) continue; const x = (a + t * 5) % w; g.beginPath(); g.moveTo(x - l, b); g.quadraticCurveTo(x - l / 2, b - 4, x, b); g.quadraticCurveTo(x + l / 2, b - 4, x + l, b); g.strokeStyle = `rgba(255,255,255,${m * .42})`; g.lineWidth = 1.7; g.lineCap = 'round'; g.stroke(); }
@@ -34,14 +34,14 @@ class Scene {
       if (o.spr) { if (o.sway && !REDUCED()) { const p = P(o.x, o.y); g.save(); g.translate(p[0], p[1]); g.transform(1, 0, Math.sin(t * 1.3 + o.x * .6 + o.y * .3) * o.sway, 1, 0, 0); g.translate(-p[0], -p[1]); put(o.spr); g.restore(); } else put(o.spr); }
       o.live && o.live(g, t, E);
     }
-    if (E.night) this.lights(g, t, E);
+    if (E.night) { nightTint(g, g.canvas.width, g.canvas.height, E.night); this.lights(g, t, E); }
   }
   lights(g, t, E) {
     g.save(); g.globalCompositeOperation = 'lighter';
     for (const o of this.objs) {
       if (o.light) { const p = P(o.x, o.y), l = o.light; glow(g, p[0] + l[0], p[1] + l[1], l[2], l[3], .5); }
       for (const l of o.lights || []) { const p = P(l[0], l[1], l[2]); glow(g, p[0], p[1], l[3], l[4], .42); }
-      if (o.beam) { const p = P(...o.beam), a = t * .35; for (const s of [0, Math.PI]) { const f = (d, l) => [p[0] + Math.cos(a + s + d) * l, p[1] + Math.sin(a + s + d) * l * .5]; const q = f(0, 900), k = g.createLinearGradient(p[0], p[1], q[0], q[1]); k.addColorStop(0, 'rgba(255,226,138,.5)'); k.addColorStop(1, 'rgba(255,226,138,0)'); poly(g, [p, f(-.13, 900), f(.13, 900)], k); } }
+      if (o.beam) { const p = P(...o.beam), a = t * .35; for (const s of [0, Math.PI]) { const f = (d, l) => [p[0] + Math.cos(a + s + d) * l, p[1] + Math.sin(a + s + d) * l * .5]; const q = f(0, 900), k = g.createLinearGradient(p[0], p[1], q[0], q[1]); k.addColorStop(0, 'rgba(255,226,138,.3)'); k.addColorStop(1, 'rgba(255,226,138,0)'); poly(g, [p, f(-.13, 900), f(.13, 900)], k); } }
     } g.restore();
   }
 }
@@ -74,11 +74,11 @@ function makePlaza() {
   const o = [
     greatLamp(2.9, 2.9), cafe(1, 9), cottage(1, 5.5, 2.5, 2.7, 2.5, '#f7d79b', '#e9675a', 'y', 'Ferry office'), boutique(5.3, 1), arcade(9.4, .9), cottage(14.9, 1.2, 2.5, 2.3, 2.5, '#a9c8ef', '#7c5fb5', 'x'),
     tideClock(...PLAZA.clock), stall(15.9, 7.6, '#3fb6c8', '#fff3dc', ['#ff8a3d', '#e9574f', '#ffcf4a', '#8fd07b']), stall(7.2, 16.2, '#f6b93b', '#fff3dc', ['#f7b9c8', '#fff3dc', '#b39ae6', '#ff8fa8']),
-    board(14.2, 5.4), signpost(13.1, 15.1),
+    board(14.2, 5.4), signpost(8.7, 17.7),
     tree(1.9, 15.3, 1.15), tree(3.9, 17.6, 1, '#f29ab2', { bloom: '#ffe3ea' }), tree(1.6, 18.4, 1.05, '#4fa563'), tree(18.6, 3.2, 1.15), tree(18.9, 6, .95, '#f2a34f'), tree(18.4, 13.8, 1.1), tree(15.6, 18.6, 1.05, '#f29ab2', { bloom: '#ffe3ea' }), tree(18.8, 17.6, 1.2, '#4fa563'), tree(14.3, 1.4, .8, '#4fa563'),
     bush(5.2, 19, 1, '#4f9f57', '#ff8fa8'), bush(13.6, 19.6, 1, '#4f9f57', '#ffd25e'), bush(19.4, 12.6, .9), bush(16.9, 15.9, 1, '#5aa860', '#fff'), bush(4.7, 14.2, .8, '#5aa860', '#ffd25e'), bush(8.8, 3.4, .7), rock(6.8, 19.6, .8), rock(19.5, 15.3, .9),
     planter(6.2, 7.2), planter(14.8, 13.6, '#b39ae6'), planter(13.6, 6.9, '#ffb347'), lamp(6.5, 13.8), lamp(13.9, 12.6), lamp(8.2, 5.1), lamp(8.5, 19), lamp(12.3, 19), lamp(17.5, 8.9),
-    bench(10.4, 16.2), bench(5.6, 11.9 + 2.9, 'R'), bench(16.3, 12.4), barrel(12.6, 20.1), crate(13.3, 20.3), crate(13.3, 20.3, .45, '#c98752', .6), barrel(8, 18.1), crate(17.6, 7.1, .5),
+    bench(10.4, 16.2), bench(5.6, 11.9 + 2.9, 'R'), bench(16.3, 12.4), barrel(12.6, 20.1), crate(13.3, 20.3), crate(13.3, 20.3, .45, '#c98752', .6), crate(17.6, 7.1, .5),
     bunting([3, 9.2, 5.2], [6.2, 1.4, 5.6], 42, 15.5), bush(16.8, 19.6, .8, '#4f9f57', '#ff8fa8'), bush(19.2, 16.2, .8, '#5aa860', '#ffd25e'), rock(14.6, 20, .6),
   ];
   const walk = []; for (let y = 0; y < 42; y++) for (let x = 0; x < 42; x++) { const a = (x + .5) / 2, b = (y + .5) / 2; walk[y * 42 + x] = a > .8 && b > .8 && a < 20.4 && b < 20.4 && !o.some(q => q.block && a > q.block[0] - .2 && b > q.block[1] - .2 && a < q.block[0] + q.block[2] + .2 && b < q.block[1] + q.block[3] + .2); }

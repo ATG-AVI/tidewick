@@ -164,7 +164,7 @@ function ferry(g, t, s = 1, E = {}) {
   const lit = E.night > .3, O = (k, z) => [[-.9, -2.2], [.9, -2.2], [1.05, -.5], [.95, 1.1], [.55, 2.2], [0, 2.9], [-.55, 2.2], [-.95, 1.1], [-1.05, -.5]].map(p => [p[0] * k, p[1] * k]);
   g.save(); g.scale(s, s); g.translate(0, Math.sin(t * 1.3) * 3); g.rotate(Math.sin(t * .9) * .012);
   prism(g, O(1), -.15, .45, '#31486b', { inset: .14 }); prism(g, O(1.04), .3, .32, '#e9574f', { top: '#e2aa72' }); prism(g, O(1.06), .62, .1, '#fff3dc', { top: '#fff3dc' }); poly(g, O(.94).map(p => P(p[0], p[1], .7)), '#d99c66');
-  for (let i = -8; i < 11; i++) { const y = i * .24; line(g, [P(-.85, y, .7), P(.85, y, .7)], 'rgba(110,60,60,.2)', 1); }
+  for (let i = -8; i < 11; i++) { const y = i * .24, b = y > 1 ? .85 * (1 - (y - 1) / 1.75) : .85; line(g, [P(-b, y, .7), P(b, y, .7)], 'rgba(110,60,60,.2)', 1); }
   box(g, -.62, -1.7, .7, 1.24, 2, .95, '#fff3dc'); faceL(g, -.62, .3, 1.65, g => { win(g, .16, .22, .36, .42, { lit, plain: 1, frame: '#2f8f9d' }); win(g, .72, .22, .36, .42, { lit, plain: 1, frame: '#2f8f9d' }); }); faceR(g, .62, .3, 1.65, g => { for (let i = 0; i < 3; i++) win(g, .2 + i * .62, .22, .38, .42, { lit, plain: 1, frame: '#2f8f9d' }); });
   box(g, -.74, -1.82, 1.65, 1.48, 2.24, .12, '#2f8f9d'); cyl(g, 0, -1, 1.77, .3, .85, '#ffcf4a', { top: '#4a3b55' }); cyl(g, 0, -1, 2.35, .31, .2, '#e9574f', { open: 1 });
   for (let i = 0; i < 3; i++) { const k = (t * .25 + i / 3) % 1, q = P(0, -1, 2.7); ell(g, q[0] + k * 26, q[1] - k * 44, 5 + k * 12, 5 + k * 10, `rgba(255,255,255,${.5 * (1 - k)})`); }
