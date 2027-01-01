@@ -4,8 +4,8 @@ Each stage ends with a review. Nothing in the next stage starts until it is appr
 
 | Stage | Kind | State |
 |---|---|---|
-| 1. Design and visual prototype | Design | Ready for review |
-| 2. Finalise one place on paper | Design | Waiting for approval |
+| 1. Design and visual prototype | Design | Plaza and map approved on 1 January 2027 |
+| 2. Finalise one place on paper | Design | Plaza look approved. Its game content is still to be agreed |
 | 3. Foundation | Production | Not started |
 | 4. First place | Production | Not started |
 | 5. Further places, one at a time | Production | Not started |

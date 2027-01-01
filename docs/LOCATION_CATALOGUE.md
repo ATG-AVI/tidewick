@@ -8,7 +8,7 @@ Technical complexity is relative: Low reuses finished systems, Medium adds one n
 
 ### Everhaven Plaza
 
-Status: Design in review. The plaza is being kept plain for now: no neighbours, pets, quests or name signs in the prototype. The rows below marked "later" are ideas, not part of the current design.
+Status: Look approved on 1 January 2027, not built yet. The plaza is being kept plain for now: no neighbours, pets, quests or name signs in the prototype. The rows below marked "later" are ideas, not part of the current design.
 
 | | |
 |---|---|
