@@ -48,19 +48,17 @@ const SITES = {
   pets: { at: [418, 850], box: [110, 110, 115, 85], under: g => { ell(g, 168, 22, 58, 24, '#7cc46f'); ell(g, 168, 20, 50, 19, '#5ac0cc'); ell(g, 162, 16, 35, 10, '#a5ece4'); }, objs: () => [ob(-1.2, -2, g => { cyl(g, -1.2, -2, 0, 2.15, .25, '#8f86b8'); cyl(g, -1.2, -2, .25, 1.95, 1.9, '#fff0d2'); dome(g, -1.2, -2, 2.05, 2.25, '#62b978', .78); at(g, -1.2, -2, 0, g => { ell(g, 14, 10, 27, 31, '#fff'); ell(g, 14, 10, 22, 26, '#e9675a'); ell(g, 14, 4, 9, 9, '#a9e0e4'); for (const x of [-52, 66]) { ell(g, x, -8, 14, 15, '#fff'); ell(g, x, -8, 10, 11, '#ffd873'); } }); at(g, -1.2, -2, 4, g => { line(g, [[0, 10], [0, -18]], '#fff3dc', 5); ball(g, 0, -22, 9, '#ffcf4a'); }); }, { shadow: shOval(-1.2, -2, 2.1, 1.6) }), fence(1.8, 1.4, 'x', 3.6, '#ff9ab0'), fence(1.8, 4.6, 'x', 3.6, '#ff9ab0'), fence(5.4, 1.4, 'y', 3.2, '#ffcf4a'), fence(1.8, 1.4, 'y', 3.2, '#ffcf4a'), px(3.6, 3, g => { g.beginPath(); g.arc(0, -26, 22, 0, TAU); g.strokeStyle = '#9a78cf'; g.lineWidth = 7; g.stroke(); line(g, [[-16, 0], [-16, -10]], '#9a78cf', 5); line(g, [[16, 0], [16, -10]], '#9a78cf', 5); })] },
 };
 function puff(g, x, y, t, s = 1) { for (let i = 0; i < 3; i++) { const k = (t * .22 + i / 3) % 1; ell(g, x + Math.sin(k * 6 + i) * 6 * s, y - k * 46 * s, (5 + k * 9) * s, (5 + k * 7) * s, `rgba(255,255,255,${.6 * (1 - k)})`); } }
-// The town: each plaza building is its own model so the café, arcade and tailor can be picked on the map.
-{
-  const all = makePlaza().objs, at2 = { at: TOWN, box: [260, 120, 260, 260] }, rest = all.filter(o => !['lamp', 'grind', 'style', 'pixel'].includes(o.id) && o.x >= 0 && o.y >= 0 && o.x < 18 && o.y < 18.1);
-  for (const id of ['style', 'pixel', 'grind']) { const o = all.find(o => o.id === id); SITES[id] = { ...at2, objs: () => [o], foot: town(o.x, o.y), hit: o.hull.map(p => town(...p)) }; }
-  SITES.plaza = { ...at2, back: [all.find(o => o.id === 'lamp')], objs: () => rest, foot: town(10, 10), hit: [[0, 0], [18, 0], [18, 18], [0, 18]].map(p => town(...p)), still: 1 };
-}
-const ORDER = ['frost', 'manor', 'star', 'lab', 'fair', 'style', 'pixel', 'grind', 'plaza', 'aqua', 'pirate', 'woods', 'cove', 'mine', 'pets'];
+// The plaza is one place on the map: square, shops, lighthouse and gates lift together.
+SITES.plaza = { at: TOWN, box: [260, 130, 260, 260], foot: town(10, 10), day: 1, lift: .04, ground: g => { poly(g, PLAZA.pts.map(p => P(...p)), '#9bd983'); paving(g); },
+  objs: () => makePlaza().objs.filter(o => o.x >= 0 && o.y >= 0 && o.x < 18 && o.y < 18.1),
+  hit: [[606, 488], [694, 406], [745, 388], [775, 388], [822, 408], [893, 444], [955, 494], [997, 530], [997, 588], [942, 640], [760, 716], [582, 640], [548, 578], [552, 516], [606, 536]] };
+const ORDER = ['frost', 'manor', 'star', 'lab', 'fair', 'plaza', 'aqua', 'pirate', 'woods', 'cove', 'mine', 'pets'];
 SITES.flats = { at: [860, 884], box: [130, 60, 130, 60], objs: () => [] };
 for (const s of Object.values(SITES)) { const [l, u, r, d] = s.box, [x, y] = s.at; s.foot ||= s.at; s.hit ||= [[x - l, y - u * .3], [x - l * .5, y - u], [x + r * .5, y - u], [x + r, y - u * .3], [x + r, y + d * .5], [x + r * .5, y + d], [x - l * .5, y + d], [x - l, y + d * .5]]; }
 
 const model = (g, [x, y], fn) => { g.save(); g.translate(x, y); g.scale(K, K); fn(g); g.restore(); };
 const stand = (g, objs, still) => { objs.sort((a, b) => a.d - b.d); for (const o of objs) o.shadow && o.shadow(g); for (const o of objs) { o.draw && o.draw(g, still || LIT); o.live && o.live(g, 0, { night: 0, tide: 1 }); } };
-const drawSite = (g, s) => model(g, s.at, g => stand(g, s.objs(), s.still || s.foot !== s.at ? { night: 0, tide: 1 } : LIT));
+const drawSite = (g, s) => model(g, s.at, g => { s.ground && s.ground(g); stand(g, s.objs(), s.day ? { night: 0, tide: 1 } : LIT); });
 
 // Ground, hills, paths and scattered trees. Models go on top.
 function paintMap(g) {
@@ -82,13 +80,12 @@ function paintMap(g) {
   rise(MOOR, 15, '#b7a2d6', '#8a74b4'); rise(MINT, 17, '#c3ebdf', '#8fb5c4');
   for (const [pts, h, c] of [[MOOR, 15, '#6fb867'], [MINT, 17, '#6fb867']]) pts.forEach((p, i) => { if (i % 3 === 0 && R() > .35 && p[1] > 280) model(g, [p[0] + R() * 8, p[1] + h + 5], g => stand(g, [R() > .4 ? bush(0, 0, .7 + R() * .5, c) : rock(0, 0, .9)])); });
   fill(grow(smooth(PLAZA.pts.filter((_, i) => i % 3 === 0).map(p => town(...p))), 1.03), '#7cc46f'); g.restore();
-  model(g, TOWN, g => { poly(g, PLAZA.pts.map(p => P(...p)), '#9bd983'); paving(g); });
   // paths, then bridges
   g.lineCap = g.lineJoin = 'round';
   for (const [w, c] of [[17, 'rgba(120,86,84,.4)'], [13, '#f3e0bd'], [8, '#fff4dc']]) for (const k in WALKS) { if (k === 'plaza-flats') continue; g.save(); clip(k === 'plaza-mine' || k === 'mine-pets' ? ISLET.px : ISLE.px); trail(g, WALKS[k]); g.strokeStyle = c; g.lineWidth = w; g.stroke(); g.restore(); }
   for (const b of BRIDGES) { g.lineCap = 'butt'; for (const [o, w, c] of [[6, 18, '#7a4b52'], [0, 18, '#dfa570']]) { trail(g, b.map(p => [p[0], p[1] + o])); g.strokeStyle = c; g.lineWidth = w; g.stroke(); } g.setLineDash([2, 6]); g.strokeStyle = 'rgba(122,75,82,.65)'; g.stroke(); g.setLineDash([]); }
   model(g, TOWN, g => pier(g));
-  for (const id of ORDER) { const s = SITES[id]; s.under && model(g, s.at, s.under); s.back && model(g, s.at, g => stand(g, s.back, { night: 0 })); }
+  for (const id of ORDER) { const s = SITES[id]; s.under && model(g, s.at, s.under); }
   // trees wherever nothing else stands
   const roads = Object.values(WALKS).flatMap(w => smooth(w, 0)), trees = []; const busy = (x, y) => roads.some(p => Math.hypot(p[0] - x, p[1] - y) < 24) || ORDER.some(id => { const s = SITES[id], [l, u, r, d] = s.box; return s.at !== TOWN && Math.hypot((x - s.at[0]) / (l * .95), (y - s.at[1]) / Math.max(u * .62, d * 1.1)) < 1; }) || y > 360 && y < 745 && Math.abs(x - 760) < 275 - Math.max(0, Math.abs(y - 580) - 40) * 1.1 || x > 330 && x < 610 && y < 285 && y > 60;
   for (let i = 0; i < 2600 && trees.length < 125; i++) { const x = 110 + R() * 1290, y = 105 + R() * 830, isle = inside(grow(ISLE.px, .965), x, y), islet = inside(grow(ISLET.px, .92), x, y); if (!isle && !islet || busy(x, y) || trees.some(t => Math.hypot(t[0] - x, (t[1] - y) * 1.5) < 27)) continue; const sand = inside(grow(SAND, 1.06), x, y); if (sand && R() > .3) continue; trees.push([x, y, inside(grow(SNOW, 1.05), x, y) ? 's' : sand ? 'p' : inside(grow(MINT, 1.02), x, y) ? 'm' : inside(grow(MOOR, 1.05), x, y) ? 'h' : x < 520 && y < 680 ? 'w' : 'g', R()]); }

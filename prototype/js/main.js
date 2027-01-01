@@ -176,8 +176,8 @@ const DRAW = {
     g.save(); g.translate(655, 738 + Math.sin(t * 1.3) * 2); g.scale(.36, .36); ferry(g, t, 1, {}); g.restore();
     if (S.dest) { const w = trip(S.dest); for (let i = 1; i < w.length; i++) { const fwd = WALKS[`${w[i - 1]}-${w[i]}`], pts = fwd || WALKS[`${w[i]}-${w[i - 1]}`]; if (!pts) continue; trail(g, pts); g.lineCap = 'round'; g.strokeStyle = '#fff'; g.lineWidth = 14; g.stroke(); g.setLineDash([2, 15]); g.lineDashOffset = S.calm ? 0 : t * (fwd ? -26 : 26); g.strokeStyle = '#d8433f'; g.lineWidth = 9; g.stroke(); g.setLineDash([]); g.lineDashOffset = 0; } }
     for (const id of ORDER) { // the place you point at stands up a little
-      const s = SITES[id], [l, u, w, d] = s.box, [x, y] = s.at, [fx, fy] = s.foot, o = s.o = S.calm ? +(hot === id) : lerp(s.o || 0, +(hot === id), .2), b = 1 + (s.still ? 0 : .09 * o); g.save(); g.translate(fx, fy); g.scale(b, b); g.translate(-fx, -fy);
-      if (o > .05 && !s.still) { g.shadowColor = `rgba(255,255,255,${o})`; g.shadowBlur = 16 * z; } g.drawImage(s.spr, x - l, y - u, l + w, u + d); g.shadowColor = 'transparent'; s.live && model(g, s.at, g => s.live(g, t)); g.restore();
+      const s = SITES[id], [l, u, w, d] = s.box, [x, y] = s.at, [fx, fy] = s.foot, o = s.o = S.calm ? +(hot === id) : lerp(s.o || 0, +(hot === id), .2), b = 1 + (s.lift || .09) * o; g.save(); g.translate(fx, fy); g.scale(b, b); g.translate(-fx, -fy);
+      if (o > .05) { g.shadowColor = `rgba(255,255,255,${o})`; g.shadowBlur = 16 * z; } g.drawImage(s.spr, x - l, y - u, l + w, u + d); g.shadowColor = 'transparent'; s.live && model(g, s.at, g => s.live(g, t)); g.restore();
     }
     const [mx, my] = town(13.2, 14.6), up = S.calm ? 0 : Math.abs(Math.sin(t * 2.6)) * 9; g.save(); g.translate(mx, my); otter(g, S.look, { s: .46, t, pose: 'wave' }); g.translate(0, -62 - up); poly(g, [[-13, -12], [13, -12], [0, 6]], '#ffc73d', INK, 3); g.restore();
     g.restore(); clouds(g, W, H * .5, t, .3);

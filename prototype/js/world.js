@@ -2,7 +2,7 @@
 // Names and one-line pitches only. Full write-ups live in docs/LOCATION_CATALOGUE.md.
 const REGIONS = { heart: 'Heartlands', coast: 'Coastlands', wild: 'Wildlands', disc: 'Discovery Hills', home: 'Homeward Islet' };
 const PLACES = [
-  ['plaza', 'heart', 'Everhaven Plaza', 'The town square under the Great Lamp. Every path on the island starts here.', 1],
+  ['plaza', 'heart', 'Everhaven Plaza', 'The town square, with the café, the arcade and the tailor. Every path on the island starts here.', 1],
   ['grind', 'heart', 'The Daily Grind', 'A café run on gossip and good coffee.'], ['pixel', 'heart', 'Pixel Palace', 'Arcade cabinets that washed in, still switched on.'], ['style', 'heart', 'Style Street', 'Tailors who can turn a sail into a coat.'],
   ['cove', 'coast', 'Coral Cove', 'Sandcastles, volleyball and things buried last tide.'], ['aqua', 'coast', 'Bluewater Aquarium', 'Glass tunnels where the fish do the watching.'], ['pirate', 'coast', "Pirate's Landing", 'A crew that ran aground and decided to stay.'],
   ['woods', 'wild', 'Whispering Woods', 'Paths that only hold still while you are looking.'], ['frost', 'wild', 'Frostpeak Village', 'Sled runs, steep slopes and a warm lodge.'], ['manor', 'wild', 'Hollow Manor', 'A polite haunting with too many locked rooms.'],
