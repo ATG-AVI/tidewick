@@ -49,12 +49,14 @@ class Scene {
 function nightTint(g, w, h, n) { if (!n) return; g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.globalCompositeOperation = 'multiply'; const k = g.createLinearGradient(0, 0, 0, h); k.addColorStop(0, mix('#ffffff', '#e8a6b8', n)); k.addColorStop(1, mix('#ffffff', '#6d71c4', n)); g.fillStyle = k; g.fillRect(0, 0, w, h); g.restore(); }
 
 // ---------- Everhaven Plaza, the one place painted for this design review ----------
-const PLAZA = { clock: [10.3, 10.3] };
+const PLAZA = { size: 18 };
+// Everything you can use: id, spoken name, and where you stand to use it. Back to front.
+const DOORS = [['lamp', 'Lighthouse', [5.4, 4.9]], ['grind', 'The Daily Grind', [5.7, 7.7]], ['style', 'Style Street', [7.7, 4.9]], ['pixel', 'Pixel Palace', [11.8, 5.1]], ['woods', 'Gate to Whispering Woods', [1.5, 14.4]], ['star', 'Gate to Starport 9', [16.2, 1.5]], ['cove', 'Gate to Coral Cove', [16.6, 6]], ['mine', 'Gate to My Little Home', [6.1, 16.6]]];
 // The land does not stop at the plaza: three necks of ground lead on, each already wearing the next region's colours.
 const NECKS = [
-  { pts: blob(-4, 15.6, 6.6, 2.7, 31, .05, 2.6), top: '#6fb877', lip: '#478f5e', path: [-9.5, 14.8, 12, 1.7], stone: ['#c9a27c', '#bd946f'] },
-  { pts: blob(19, -4, 2.7, 6.6, 32, .05, 2.6), top: '#b9dcd6', lip: '#8f7cc4', path: [18.1, -9.5, 1.8, 12], stone: ['#d9d0f0', '#c6bbe6'] },
-  { pts: blob(25, 10.4, 6.6, 2.9, 33, .05, 2.6), top: '#f8dfa6', lip: '#eec381', path: [18.6, 9.5, 12, 1.8], stone: ['#fff1cd', '#f1cf97'], front: 1 },
+  { pts: blob(-4.6, 14.4, 6, 2.5, 31, .05, 2.6), top: '#6fb877', lip: '#478f5e', path: [-10, 13.5, 11, 1.8], stone: ['#c9a27c', '#bd946f'] },
+  { pts: blob(16.2, -4.6, 2.5, 6, 32, .05, 2.6), top: '#b9dcd6', lip: '#8f7cc4', path: [15.3, -10, 1.8, 11], stone: ['#d9d0f0', '#c6bbe6'] },
+  { pts: blob(23, 6, 6, 2.5, 33, .05, 2.6), top: '#f8dfa6', lip: '#eec381', path: [17, 5.1, 12, 1.8], stone: ['#fff1cd', '#f1cf97'], front: 1 },
 ];
 function neck(g, n) {
   island(g, n.pts, n); g.save(); g.beginPath(); n.pts.forEach((p, i) => { const q = P(...p); i ? g.lineTo(...q) : g.moveTo(...q); }); g.closePath(); g.clip();
@@ -63,35 +65,30 @@ function neck(g, n) {
 function plazaGround(g) {
   const pts = PLAZA.pts; NECKS.filter(n => !n.front).forEach(n => neck(g, n)); island(g, pts); NECKS.filter(n => n.front).forEach(n => neck(g, n));
   const top = pts.map(p => P(...p)); g.save(); g.beginPath(); top.forEach((p, i) => i ? g.lineTo(...p) : g.moveTo(...p)); g.closePath(); g.clip();
-  const R = rng(5); for (let i = 0; i < 700; i++) { const p = P(R() * 21, R() * 21), c = R() > .5 ? '#a9dd8c' : '#72bd6b'; line(g, [[p[0], p[1]], [p[0] + 2, p[1] - 5]], c, 1.6); line(g, [[p[0] + 4, p[1]], [p[0] + 4, p[1] - 4]], c, 1.6); }
-  for (let i = 0; i < 90; i++) { const p = P(R() * 21, R() * 21); ell(g, p[0], p[1], 2.3, 1.9, ['#fff', '#ffd25e', '#ff9fb4'][i % 3]); }
-  const stones = ['#eedfd2', '#e4d2cc', '#f4e7d6', '#d9c8cb', '#e9d4c4'];
-  const pave = (x, y, w, d) => flat(g, 0, 0, 0, g => { rr(g, x - .12, y - .12, w + .24, d + .24, .3, '#b6a3ba'); const q = .62; for (let j = 0; j * q < d; j++) for (let i = -1; i * q * 1.5 < w; i++) { const a = Math.max(x, x + i * q * 1.5 + (j % 2) * q * .75), b = Math.min(x + w, x + (i + 1) * q * 1.5 + (j % 2) * q * .75), e = Math.min(y + d, y + (j + 1) * q); if (b - a > .1 && e - y - j * q > .1) rr(g, a + .03, y + j * q + .03, b - a - .06, e - y - j * q - .06, .09, stones[R() * 5 | 0]); } });
-  pave(9.1, 14, 2.6, 7.4); pave(14, 9.1, 7.2, 2.6); pave(17.8, .2, 2.4, 9); pave(.2, 14.5, 6, 2.3); pave(4.2, 4.2, 3, 3); pave(4.4, 9.3, 3, 3.4); pave(9.6, 4.4, 3.6, 3); pave(5.4, 4.3, 3.2, 1.6);
-  flat(g, ...PLAZA.clock, 0, g => {
-    ell(g, 0, 0, 6.15, 6.15, '#b6a3ba');
-    for (let r = 0; r < 7; r++) { const a = 2 + r * .6, n = Math.round(a * 6.6 / (r % 2 ? .95 : .75)); for (let i = 0; i < n; i++) { const s = i / n * TAU + r, e = s + TAU / n - .05 / a; g.beginPath(); g.arc(0, 0, a + .55, s, e); g.arc(0, 0, a, e, s, true); g.closePath(); g.fillStyle = r === 2 ? ['#58b9bf', '#7fd0cd'][i % 2] : r === 5 ? ['#f3a08a', '#f7bd9c'][i % 2] : stones[R() * 5 | 0]; g.fill(); } }
-    for (let i = 0; i < 8; i++) { g.save(); g.rotate(i * Math.PI / 4); const l = i % 2 ? 4.1 : 5.15; poly(g, [[2.2, -.34], [l, 0], [2.2, 0]], '#31708f'); poly(g, [[2.2, .34], [l, 0], [2.2, 0]], '#ffcf4a'); g.restore(); }
+  const R = rng(5); for (let i = 0; i < 260; i++) { const p = P(R() * 18, R() * 18); line(g, [[p[0], p[1]], [p[0] + 2, p[1] - 5]], R() > .5 ? '#a9dd8c' : '#7dc573', 1.6); }
+  const stones = ['#f1e4d4', '#eadccf', '#f6ebdb'], edge = '#cdbcc4';
+  const pave = (x, y, w, d) => flat(g, 0, 0, 0, g => { rr(g, x - .12, y - .12, w + .24, d + .24, .3, edge); const q = .9; for (let j = 0; j * q < d; j++) for (let i = -1; i * q * 1.5 < w; i++) { const a = Math.max(x, x + i * q * 1.5 + (j % 2) * q * .75), b = Math.min(x + w, x + (i + 1) * q * 1.5 + (j % 2) * q * .75), e = Math.min(y + d, y + (j + 1) * q); if (b - a > .1 && e - y - j * q > .1) rr(g, a + .025, y + j * q + .025, b - a - .05, e - y - j * q - .05, .1, stones[R() * 3 | 0]); } });
+  pave(-.5, 13.5, 8, 1.8); pave(15.3, -.5, 1.8, 8); pave(12, 5.1, 6.6, 1.8); pave(5.2, 12, 1.8, 6.6); pave(4.9, 5, 3, 7); pave(5.2, 4.2, 9.4, 3);
+  flat(g, 10, 10, 0, g => { // the open square: three broad rings and a compass star
+    ell(g, 0, 0, 6.3, 6.3, edge);
+    for (let r = 0; r < 5; r++) { const a = 1.7 + r * .9, n = Math.round(a * 4.6); for (let i = 0; i < n; i++) { const s = i / n * TAU + r, e = s + TAU / n - .045 / a; g.beginPath(); g.arc(0, 0, a + .86, s, e); g.arc(0, 0, a, e, s, true); g.closePath(); g.fillStyle = r === 3 ? ['#8fd6d2', '#a5dfd9'][i % 2] : stones[R() * 3 | 0]; g.fill(); } }
+    ell(g, 0, 0, 1.64, 1.64, '#8fd6d2'); for (let i = 0; i < 8; i += 1) { g.save(); g.rotate(i * Math.PI / 4); const l = i % 2 ? .95 : 1.5; poly(g, [[.3, -.22], [l, 0], [.3, 0]], '#31708f'); poly(g, [[.3, .22], [l, 0], [.3, 0]], '#ffcf4a'); g.restore(); } ell(g, 0, 0, .34, .34, '#fff3dc');
   });
   g.restore();
   // pier
-  for (const [x, y] of [[9.2, 22.4], [11.6, 22.4], [9.2, 24.6], [11.6, 24.6]]) cyl(g, x, y, -1.5, .14, 1.9, '#8a5a52', { top: '#d9a97c' });
-  box(g, 9.1, 20.9, -.16, 2.6, 4, .16, '#b87a52'); flat(g, 9.1, 20.9, 0, g => { for (let i = 0; i < 13; i++) rr(g, .02, i * .308 + .02, 2.56, .27, .03, ['#dfa570', '#d5965f', '#e6b27f'][i % 3]); });
-  for (const [x, y] of [[11.55, 22.4], [11.55, 24.7]]) { cyl(g, x, y, 0, .13, .42, '#31486b', { top: '#5f7aa6' }); }
+  for (const [x, y] of [[5.1, 19.8], [7.1, 19.8], [5.1, 22], [7.1, 22]]) cyl(g, x, y, -1.5, .14, 1.9, '#8a5a52', { top: '#d9a97c' });
+  box(g, 5, 18.3, -.16, 2.2, 4, .16, '#b87a52'); flat(g, 5, 18.3, 0, g => { for (let i = 0; i < 13; i++) rr(g, .02, i * .308 + .02, 2.16, .27, .03, ['#dfa570', '#d5965f', '#e6b27f'][i % 3]); });
 }
 function makePlaza() {
-  PLAZA.pts = blob(10.5, 10.5, 11, 11, 11, .014, 4.2, 96);
+  PLAZA.pts = blob(9, 9, 9.6, 9.6, 11, .012, 5, 96);
   const o = [
-    greatLamp(2.9, 2.9), cafe(1, 9), cottage(1, 5.5, 2.5, 2.7, 2.5, '#f7d79b', '#e9675a', 'y', 'Ferry office'), boutique(5.3, 1), arcade(9.4, .9), cottage(14.9, 1.2, 2.5, 2.3, 2.5, '#a9c8ef', '#7c5fb5', 'x'),
-    tideClock(...PLAZA.clock), stall(15.9, 7.6, '#3fb6c8', '#fff3dc', ['#ff8a3d', '#e9574f', '#ffcf4a', '#8fd07b']), stall(7.2, 16.2, '#f6b93b', '#fff3dc', ['#f7b9c8', '#fff3dc', '#b39ae6', '#ff8fa8']),
-    board(14.2, 5.4),
-    tree(3.6, 18.7, 1, '#f29ab2', { bloom: '#ffe3ea' }), tree(1.5, 18.2, 1.05, '#4fa563'), tree(20.4, 7.6, .8, '#f2a34f'), tree(18.4, 14.2, 1.1), pine(-2.6, 13.9, .95), pine(-5.4, 14, 1.1), pine(-4, 17.7, .9), pine(-7.6, 17.2, 1.05), bush(-1.2, 17.6, .8), tree(17.2, -2.6, .8, '#4fb9b0'), tree(20.7, -4.6, .85, '#9a7bd6'), lamp(17.6, -.6), crystal(20.8, -1.6, .8, '#3fb6c8'), crystal(17.1, -6.4, 1, '#b07be0'), palm(24.2, 8.1, .9), palm(28.6, 8.7, 1), palm(26.4, 12.8, .85), rock(23, 12.6, .7, '#e8a08c'), tree(15.6, 18.6, 1.05, '#f29ab2', { bloom: '#ffe3ea' }), tree(18.8, 17.6, 1.2, '#4fa563'), tree(14.3, 1.4, .8, '#4fa563'),
-    bush(5.2, 19, 1, '#4f9f57', '#ff8fa8'), bush(13.6, 19.6, 1, '#4f9f57', '#ffd25e'), bush(19.4, 12.6, .9), bush(16.9, 15.9, 1, '#5aa860', '#fff'), bush(4.9, 13.7, .8, '#5aa860', '#ffd25e'), bush(8.8, 3.4, .7), rock(6.8, 19.6, .8), rock(19.5, 15.3, .9),
-    planter(6.2, 7.2), planter(14.8, 13.6, '#b39ae6'), planter(13.6, 6.9, '#ffb347'), lamp(6.5, 13.8), lamp(13.9, 12.6), lamp(8.2, 5.1), lamp(8.5, 19), lamp(12.3, 19), lamp(17.5, 8.9),
-    bench(10.4, 16.2), bench(5.6, 11.9 + 2.9, 'R'), bench(16.3, 12.4), barrel(12.6, 20.1), crate(13.3, 20.3), crate(13.3, 20.3, .45, '#c98752', .6), crate(17.6, 7.1, .5),
-    bunting([3, 9.2, 5.2], [6.2, 1.4, 5.6], 42, 15.5), bush(16.8, 19.6, .8, '#4f9f57', '#ff8fa8'), bush(19.2, 16.2, .8, '#5aa860', '#ffd25e'), rock(14.6, 20, .6),
+    big(greatLamp, 2.5, 2.5, .8, 'lamp'), big(cafe, .5, 5, 1.35, 'grind'), big(boutique, 4.9, .5, 1.25, 'style'), big(arcade, 9.3, .5, 1.15, 'pixel'),
+    gate('woods', .2, 13.4, 'y', 2, -1, '#4fa585', '#a86b45'), gate('star', 15.2, .2, 'x', 2, -1, '#9a78cf', '#8f9bd0'), gate('cove', 17.9, 5, 'y', 2, 1, '#f2a65a', '#fff3dc'), gate('mine', 5, 17.9, 'x', 2.2, 1, '#e9675a', '#fff3dc'),
+    tree(1.5, 11.9, .95), tree(17, 9.4, 1, '#4fa563'), tree(16.9, 13.6, 1.1, '#f29ab2', { bloom: '#ffe3ea' }), bush(3.3, 17.3, .9, '#4f9f57', '#fff'), bush(9.4, 17.6, .9, '#4f9f57', '#ffd25e'), bush(17.6, 11.6, .9, '#4f9f57', '#fff'),
+    lamp(4.4, 12.7), lamp(8, 16.4), lamp(14.6, 7.6), lamp(16.4, 11.2),
+    pine(-3, 12.9, 1), pine(-6, 13, 1.15), pine(-5, 16.2, 1), tree(14.9, -3, .8, '#4fb9b0'), crystal(17.7, -2.6, 1, '#b07be0'), crystal(14.7, -6, 1.1, '#3fb6c8'), palm(21.2, 4.4, .95), palm(24.6, 4.6, 1.1), palm(22.6, 7.8, .9),
   ];
-  const walk = []; for (let y = 0; y < 42; y++) for (let x = 0; x < 42; x++) { const a = (x + .5) / 2, b = (y + .5) / 2; walk[y * 42 + x] = a > .8 && b > .8 && a < 20.4 && b < 20.4 && !o.some(q => q.block && a > q.block[0] - .2 && b > q.block[1] - .2 && a < q.block[0] + q.block[2] + .2 && b < q.block[1] + q.block[3] + .2); }
+  const walk = []; for (let y = 0; y < 42; y++) for (let x = 0; x < 42; x++) { const a = (x + .5) / 2, b = (y + .5) / 2; walk[y * 42 + x] = a > .9 && b > .9 && a < 17.3 && b < 17.3 && !o.some(q => q.block && a > q.block[0] - .2 && b > q.block[1] - .2 && a < q.block[0] + q.block[2] + .2 && b < q.block[1] + q.block[3] + .2); }
   return new Scene({ objs: o, outlines: [PLAZA.pts, ...NECKS.map(n => n.pts)], ground: plazaGround, bounds: [-900, -40, 1900, 980], walk });
 }
 // Mock movement for the review only. shortcut: breadth-first on a 42x42 grid, replace with the real navigation system after approval.

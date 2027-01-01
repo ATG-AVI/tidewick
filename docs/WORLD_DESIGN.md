@@ -35,15 +35,15 @@ Wonderworld Carnival also joins Pirate's Landing, so the north and east paths ma
 
 How it works in play:
 
-- Walk to the edge of a place, or click its yellow sign, and you go through to the next one. You arrive at the matching edge.
-- Signs for exits that are off screen stay pinned to the side they leave by.
+- Walk to the edge of a place, or click its gate, and you go through to the next one. You arrive at the matching edge.
+- Each gate carries a round picture of where it leads, and the ground beyond it already has the next region's colours.
 - On the map, picking a place draws the walk from where you are and says it in words. In the finished game, places you have visited can be jumped to from the map.
 - The ferry brings new players in. It is not needed to get around.
 
 ## The tide
 
 - Proposed cycle: 24 minutes, with 14 high, 6 low and 2 for each turn.
-- The plaza fountain is the clock. Its water level shows the state at a glance.
+- The plaza needs a tide clock. The fountain that did this job is out of the plaza for now. Its water level shows the state at a glance.
 - Nobody gets stranded. When water returns, a neighbour rows the player back.
 - A setting holds the tide at low for players who need more time.
 

@@ -54,19 +54,19 @@ No stat makes one player stronger than another.
 
 **Emotes and actions.** Faces: happy, laughing, in love, surprised, sad, grumpy, sleepy, wink. Actions: wave, dance, sit, cheer, throw a water balloon. A face shows on the character and, larger, in a bubble above.
 
-**Movement.** Click the ground to walk there. Yellow signs at the screen edge show which place each path leads to. Click a neighbour, object or door to walk over and use it. Arrow keys and Tab are equal alternatives.
+**Movement.** Click the ground to walk there. Gates at the edge of a place lead to the next one, and a round picture on each gate shows where. Point at a door or gate and it swings open. Click it to walk over and use it. Tab and Enter do the same.
 
-**Player card.** Click your own character, or the portrait in the game bar, to open it. Your otter stands on the left in front of a scene you choose, with coins, stamps and days on the island. Everything you own is on the right, sorted by body part. Click an item and you are wearing it. There is no separate bag. Clicking a neighbour and then "See card" shows theirs, which is how it will work for other players later.
+**Player card.** Click your own character, or the portrait in the game bar, to open it. Your otter stands on the left in front of a scene you choose, with coins, stamps and days on the island. Everything you own is on the right, sorted by body part. Click an item and you are wearing it. There is no separate bag.
 
 **Economy.** One currency, coins. Sources: mini-games, quests, finds, selling duplicates. Uses: clothes, furniture, pet items, ferry souvenirs. No real money, no random paid boxes, no second currency.
 
-**Quests.** Neighbour stories, daily notices (three small ones, which never expire with a penalty), cross-place stories and achievements. Dialogue is two or three lines at a time.
+**Quests.** Set aside for now, along with neighbours, and not in the prototype. Neighbour stories, daily notices (three small ones, which never expire with a penalty), cross-place stories and achievements. Dialogue is two or three lines at a time.
 
 **Mini-games.** One signature game per place, each under three minutes, with practice mode and no fail screen that blocks the story. Types across the world: arcade, racing, fishing, puzzles, sport, timing.
 
 **Collections.** Stamps on the card, and journal pages for shells, fish, creatures, recipes and hidden objects. Some finds depend on tide or time of day.
 
-**Pets.** The first is the glowsnail, whose shell is a lantern. Pets follow and react, and the glowsnail shines brighter near something hidden. They never get sick or sad from absence.
+**Pets.** Set aside for now, and not in the prototype. The first is the glowsnail, whose shell is a lantern. Pets follow and react, and the glowsnail shines brighter near something hidden. They never get sick or sad from absence.
 
 **Homes.** A personal islet with a house. Furniture snaps to the same grid used everywhere else.
 

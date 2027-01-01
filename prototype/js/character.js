@@ -138,11 +138,3 @@ function cardScene(g, id, w, h) {
   if (b.kind === 'meadow') { g.fillStyle = '#a7e3ec'; g.fillRect(0, 0, w, h * .6); for (const [x, r, k] of [[.15, .5, '#7cc476'], [.85, .55, '#6ab56c'], [.5, .62, '#8fd07b']]) ell(g, x * w, h * .98, r * w, h * .42, k); for (let i = 0; i < 24; i++) ell(g, R() * w, h * (.72 + R() * .28), 3, 3, ['#fff', '#ffd25e', '#ff9fb4'][i % 3]); }
   if (b.kind === 'stripes') for (let i = 0; i < 9; i += 2) { g.fillStyle = '#fff6e4'; g.fillRect(w * i / 9, 0, w / 9, h); }
 }
-
-// Glowsnail: the starter pet. The shell is a lantern.
-function glowsnail(g, o = {}) {
-  const t = o.t || 0, c = o.c || '#ffb347', b = Math.sin(t * (o.walk ? 8 : 2)) * 1.2; g.save(); g.scale((o.flip ? -1 : 1) * (o.s || 1), o.s || 1);
-  ell(g, 2, 0, 21, 6, 'rgba(43,36,102,.26)'); g.beginPath(); g.moveTo(-22, -1); g.bezierCurveTo(-12, -10, 2, -8, 10, -12); g.bezierCurveTo(10, -24, 23, -25, 24, -15); g.bezierCurveTo(25, -5, 18, 0, 8, 0); g.closePath(); g.fillStyle = vg(g, -24, 0, '#f6dcc4', '#d99f92'); g.fill(); g.strokeStyle = '#70415f'; g.lineWidth = 1.5; g.stroke();
-  for (const x of [15, 22]) { line(g, [[x, -21], [x + 2, -28 + b]], '#70415f', 1.6); ell(g, x + 2, -29 + b, 2.3, 2.3, '#fff2b0'); } ell(g, 15, -14, 1.7, 2.2, INK); ell(g, 21, -14, 1.7, 2.2, INK);
-  glow(g, -4, -17, 34, '#ffd873', .45 + Math.sin(t * 2) * .1); ball(g, -4, -17 + b * .4, 14, c); g.beginPath(); for (let a = 0; a < 11; a += .3) { const r = 12 - a * 1.05; g.lineTo(-4 + Math.cos(a) * r, -17 + b * .4 + Math.sin(a) * r); } g.strokeStyle = rgba(dark(c, .6), .7); g.lineWidth = 1.8; g.stroke(); g.restore();
-}

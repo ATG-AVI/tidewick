@@ -8,18 +8,18 @@ Technical complexity is relative: Low reuses finished systems, Medium adds one n
 
 ### Everhaven Plaza
 
-Status: Design in review
+Status: Design in review. The plaza is being kept plain for now: no neighbours, pets, quests or name signs in the prototype. The rows below marked "later" are ideas, not part of the current design.
 
 | | |
 |---|---|
 | Purpose | Main gathering place, hub and tutorial. |
 | Visual identity | Harbour square in coral, teal and lamp yellow under a striped lighthouse. |
-| Environment | Round mosaic with a compass star, the Tide Clock fountain, market stalls, pier, blossom trees. |
-| Buildings and interiors | The Great Lamp (climbable), ferry office, and doors to the café, arcade and tailor. |
-| NPCs | Marrow the harbour keeper, Odd Brindle the fruit seller, Juno who counts things, and Tansy from the café. |
-| Interactive objects | Tide Clock, notice board, path signs, stalls, benches, ferry bell. |
-| Mini-games | Crate Stack: load the ferry before it leaves. |
-| Quests | The clock runs slow; three daily notices. |
+| Environment | One open paved circle with a compass star, seen whole on one screen. Big buildings along the back, a gate at each way out, a pier and a few trees. |
+| Buildings and interiors | The lighthouse, and doors to the café, arcade and tailor. Each has a large object on its roof in place of a name: a cup, a joystick, a button. |
+| NPCs | Later: Marrow the harbour keeper, Odd Brindle the fruit seller, Juno who counts things, and Tansy from the café. |
+| Interactive objects | Doors open and roof objects move when pointed at. Four gates swing open. Later: Tide Clock. |
+| Mini-games | Later: Crate Stack: load the ferry before it leaves. |
+| Quests | Later: the clock runs slow; three daily notices. |
 | Collectibles | Left boots, lost-property tags, postcards. |
 | Rewards | Coins, the First Footprint badge, a harbour cap. |
 | Secrets | A door in the lighthouse base that only appears when the basin is low. |

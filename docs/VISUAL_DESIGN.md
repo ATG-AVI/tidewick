@@ -46,7 +46,7 @@ Otters with one solid body shape, a pale muzzle and belly, round ears, a thick t
 - The silhouette is the identity: two round ears and a tail. Hats may cover the ears, and nothing covers the tail.
 - Neighbours are otters too, told apart by fur, hair and outfit.
 
-Pets keep to one clear shape and one source of light. The glowsnail's shell is a lantern.
+Neighbours and pets are set aside for now. Pets keep to one clear shape and one source of light. The glowsnail's shell is a lantern.
 
 ## Environments
 
@@ -61,12 +61,12 @@ Pets keep to one clear shape and one source of light. The glowsnail's shell is a
 The interface is harbour signage, not a web page. Panels are enamel signs with a thick rim, rivets and one painted stripe. Buttons are chunky like buoys and press down. Log in is a ferry ticket.
 
 - **Game bar:** one bar along the bottom holds everything you do often: map, emotes, actions, throw, say something, and your card.
-- **Top of the screen:** quest on the left, place name in the middle, coins and settings on the right.
+- **Top of the screen:** coins and settings on the right. Nothing else.
 - **Player card:** your otter in a scene on the left, everything you own on the right.
 - **Map:** the whole island in one picture, with a landmark for each place and the paths drawn between them.
 
 - Lamp yellow means "you can do this" and is used for little else.
-- Location markers are small until you are close, hover, or focus them.
+- The place itself is the menu. Doors and gates have no floating labels. Pointing at one opens it, spills warm light and moves its roof object. Keyboard focus does the same and adds an outline.
 - Touch targets are at least 44 px. Focus rings are thick and visible on any background.
 - Every state is also said in words: a path that is coming soon, a stamp not yet earned, the way to a place.
 

@@ -13,7 +13,7 @@ Each stage ends with a review. Nothing in the next stage starts until it is appr
 
 ## 1. Design and visual prototype
 
-Six documents and a browser prototype of the main screens. Everhaven Plaza is the only painted place. The prototype's walking, dialogue and quest panels are mock-ups for judging the feel, and none of that code is meant to be kept.
+Six documents and a browser prototype of the main screens. Everhaven Plaza is the only painted place. The prototype's walking, doors and gates are mock-ups for judging the feel, and none of that code is meant to be kept.
 
 ## 2. Finalise one place
 
