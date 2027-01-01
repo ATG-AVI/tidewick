@@ -61,10 +61,11 @@ Neighbours and pets are set aside for now. Pets keep to one clear shape and one 
 
 The interface is harbour signage, not a web page. Panels are enamel signs with a thick rim, rivets and one painted stripe. Buttons are chunky like buoys and press down. Log in is a ferry ticket.
 
-- **Game bar:** one bar along the bottom holds everything you do often: map, emotes, actions, throw, say something, and your card.
+- **Game bar:** one slim bar along the bottom: emotes, actions, throw, say something, and your card. Icons only. The name appears on hover or keyboard focus.
+- **Map:** its own round button at the bottom right, outside the bar.
 - **Top of the screen:** coins and settings on the right. Nothing else.
 - **Player card:** your otter in a scene on the left, everything you own on the right.
-- **Map:** the whole island in one picture, with a landmark for each place and the paths drawn between them.
+- **Map screen:** the whole island in one picture, with a landmark for each place and the paths drawn between them.
 
 - Lamp yellow means "you can do this" and is used for little else.
 - The place itself is the menu. Doors and gates have no floating labels. Pointing at one opens it, spills warm light and moves its roof object. Keyboard focus does the same and adds an outline.

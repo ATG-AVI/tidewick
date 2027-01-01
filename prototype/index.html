@@ -9,6 +9,7 @@
 <body>
 <svg width="0" height="0" aria-hidden="true" style="position:absolute">
   <defs>
+    <symbol id="i-send" viewBox="0 0 32 32"><path d="M4 5l25 11L4 27l4-11z" fill="#ffc73d" stroke="#fff" stroke-width="2.500" stroke-linejoin="round"/></symbol>
     <symbol id="i-throw" viewBox="0 0 32 32"><path d="M19 6q11 7 6 16-5 8-14 4T6 14q4-9 13-8z" fill="#3fa9d8"/><path d="M19 6l2-4 4 3z" fill="#2b7fb0"/><path d="M10 15q1-5 6-5" fill="none" stroke="#fff" stroke-width="2.800" stroke-linecap="round"/></symbol>
     <symbol id="i-act" viewBox="0 0 32 32"><circle cx="16" cy="7" r="5" fill="#ffb62e"/><path d="M16 13v8M16 15L6 9M16 15l10-6M16 21l-6 8M16 21l7 7" fill="none" stroke="#ffb62e" stroke-width="4.500" stroke-linecap="round" stroke-linejoin="round"/></symbol>
     <symbol id="i-map" viewBox="0 0 32 32"><path d="M3 8l8-3 10 3 8-3v19l-8 3-10-3-8 3z" fill="#7ed6d8"/><path d="M11 5l10 3v19l-10-3z" fill="#4fb9c4"/><path d="M6 15q4-4 7 0t3 5-6 1-4-6z" fill="#8fd07b"/><path d="M15 12q6 1 9 6" fill="none" stroke="#fff" stroke-width="2" stroke-dasharray="2.5 2.5"/><path d="M22 17l5 5m0-5l-5 5" stroke="#e9574f" stroke-width="3" stroke-linecap="round"/></symbol>
@@ -72,16 +73,16 @@
   <section id="game" class="screen" tabindex="-1" aria-label="Everhaven Plaza">
     <div id="spots"></div>
     <div id="bubble" role="status" hidden><canvas width="168" height="168" aria-hidden="true"></canvas><span id="bubble-text"></span></div>
-    <div class="hud right"><span class="coins"><svg aria-hidden="true"><use href="#i-coin"/></svg><b>340</b><span class="sr">coins</span></span><button class="btn small ico" data-panel="settings" aria-label="Settings"><svg><use href="#i-gear"/></svg></button></div>
+    <div class="hud right"><span class="coins"><svg aria-hidden="true"><use href="#i-coin"/></svg><b>340</b><span class="sr">coins</span></span><button class="btn small ico hint" data-panel="settings" aria-label="Settings"><svg><use href="#i-gear"/></svg></button></div>
     <nav class="hud dock" aria-label="Game tools">
-      <button data-go="map"><svg aria-hidden="true"><use href="#i-map"/></svg>Map</button>
-      <button data-pop="emotes" aria-expanded="false" aria-controls="emotes"><svg aria-hidden="true"><use href="#i-smile"/></svg>Emotes</button>
-      <button data-pop="actions" aria-expanded="false" aria-controls="actions"><svg aria-hidden="true"><use href="#i-act"/></svg>Actions</button>
-      <button id="throw" aria-pressed="false"><svg aria-hidden="true"><use href="#i-throw"/></svg>Throw</button>
-      <form id="chat"><input maxlength="60" autocomplete="off" aria-label="Say something" placeholder="Say something"><button class="btn small">Say</button></form>
-      <button class="me" data-panel="card"><canvas id="face" width="144" height="144" aria-hidden="true"></canvas>My card</button>
+      <button class="hint" data-pop="emotes" aria-label="Emotes" aria-expanded="false" aria-controls="emotes"><svg aria-hidden="true"><use href="#i-smile"/></svg></button>
+      <button class="hint" data-pop="actions" aria-label="Actions" aria-expanded="false" aria-controls="actions"><svg aria-hidden="true"><use href="#i-act"/></svg></button>
+      <button class="hint" id="throw" aria-label="Throw" aria-pressed="false"><svg aria-hidden="true"><use href="#i-throw"/></svg></button>
+      <form id="chat"><input maxlength="60" autocomplete="off" aria-label="Say something" placeholder="Chat"><button class="hint" aria-label="Say it"><svg aria-hidden="true"><use href="#i-send"/></svg></button></form>
+      <button class="hint me" data-panel="card" aria-label="My card"><canvas id="face" width="144" height="144" aria-hidden="true"></canvas></button>
       <div id="emotes" class="pop" hidden></div><div id="actions" class="pop" hidden></div>
     </nav>
+    <button class="hud hint map-btn" data-go="map" aria-label="Map"><svg aria-hidden="true"><use href="#i-map"/></svg></button>
     <div id="toast" role="status" hidden>Coming soon</div>
   </section>
 </main>

@@ -90,7 +90,7 @@ function makePlaza() {
     pine(-3, 12.9, 1), pine(-6, 13, 1.15), pine(-5, 16.2, 1), tree(14.9, -3, .8, '#4fb9b0'), crystal(17.7, -2.6, 1, '#b07be0'), crystal(14.7, -6, 1.1, '#3fb6c8'), palm(21.2, 4.4, .95), palm(24.6, 4.6, 1.1), palm(22.6, 7.8, .9),
   ];
   // a + b stops short of the front corner, which the game bar covers
-  const walk = []; for (let y = 0; y < 42; y++) for (let x = 0; x < 42; x++) { const a = (x + .5) / 2, b = (y + .5) / 2; walk[y * 42 + x] = a > .9 && b > .9 && a < 17.3 && b < 17.3 && a + b < 26.5 && !o.some(q => q.block && a > q.block[0] - .2 && b > q.block[1] - .2 && a < q.block[0] + q.block[2] + .2 && b < q.block[1] + q.block[3] + .2); }
+  const walk = []; for (let y = 0; y < 42; y++) for (let x = 0; x < 42; x++) { const a = (x + .5) / 2, b = (y + .5) / 2; walk[y * 42 + x] = a > .9 && b > .9 && a < 17.3 && b < 17.3 && a + b < 27.5 && !o.some(q => q.block && a > q.block[0] - .2 && b > q.block[1] - .2 && a < q.block[0] + q.block[2] + .2 && b < q.block[1] + q.block[3] + .2); }
   return new Scene({ objs: o, outlines: [PLAZA.pts, ...NECKS.map(n => n.pts)], ground: plazaGround, bounds: [-900, -40, 1900, 980], walk });
 }
 // Mock movement for the review only. shortcut: breadth-first on a 42x42 grid, replace with the real navigation system after approval.
