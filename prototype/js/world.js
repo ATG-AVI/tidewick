@@ -4,6 +4,7 @@ const REGIONS = { heart: 'Heartlands', coast: 'Coastlands', wild: 'Wildlands', d
 const PLACES = [
   ['plaza', 'heart', 'Everhaven Plaza', 'The town square, with the café, the arcade and the tailor. Every path on the island starts here.', 1],
   ['grind', 'heart', 'The Daily Grind', 'A café run on gossip and good coffee.'], ['pixel', 'heart', 'Pixel Palace', 'Arcade cabinets that washed in, still switched on.'], ['style', 'heart', 'Style Street', 'Tailors who can turn a sail into a coat.'],
+  ['dojo', 'heart', 'Moonwake Dojo', 'A ninja school on a still pond. Train, earn sashes and challenge a rival.'],
   ['cove', 'coast', 'Coral Cove', 'Sandcastles, volleyball and things buried last tide.'], ['aqua', 'coast', 'Bluewater Aquarium', 'Glass tunnels where the fish do the watching.'], ['pirate', 'coast', "Pirate's Landing", 'A crew that ran aground and decided to stay.'],
   ['woods', 'wild', 'Whispering Woods', 'Paths that only hold still while you are looking.'], ['frost', 'wild', 'Frostpeak Village', 'Sled runs, steep slopes and a warm lodge.'], ['manor', 'wild', 'Hollow Manor', 'A polite haunting with too many locked rooms.'],
   ['star', 'disc', 'Starport 9', 'The first eight drifted off. This one is bolted down.'], ['lab', 'disc', "The Inventor's Lab", 'Half the machines work. The other half are more fun.'], ['fair', 'disc', 'Wonderworld Carnival', 'Eight of its nine barges arrived. It never left.'],
@@ -11,8 +12,8 @@ const PLACES = [
   ['flats', null, 'Lowtide Flats', 'A suggested extra place. It only exists while the tide is out.'],
 ].map(([id, region, name, line, sample]) => ({ id, region, name, line, sample: !!sample }));
 // Every walkable link: from, to. Their drawn paths are WALKS in map.js. The same links are listed in docs/WORLD_DESIGN.md.
-const ROADS = [['plaza', 'grind'], ['plaza', 'pixel'], ['plaza', 'style'], ['plaza', 'woods'], ['woods', 'frost'], ['frost', 'manor'], ['plaza', 'star'], ['star', 'lab'], ['lab', 'fair'], ['plaza', 'cove'], ['cove', 'aqua'], ['aqua', 'pirate'], ['fair', 'pirate'], ['plaza', 'mine'], ['mine', 'pets'], ['plaza', 'flats']];
-const HOW = { grind: 'Its door is on the plaza.', pixel: 'Its door is on the plaza.', style: 'Its door is on the plaza.', woods: 'Leave the plaza by the west gate.', star: 'Leave the plaza by the north gate.', cove: 'Leave the plaza by the east gate.', mine: 'Cross the bridge from the plaza pier.', flats: 'Walk out from the pier at low tide.' };
+const ROADS = [['plaza', 'grind'], ['plaza', 'pixel'], ['plaza', 'style'], ['plaza', 'dojo'], ['plaza', 'woods'], ['woods', 'frost'], ['frost', 'manor'], ['plaza', 'star'], ['star', 'lab'], ['lab', 'fair'], ['plaza', 'cove'], ['cove', 'aqua'], ['aqua', 'pirate'], ['fair', 'pirate'], ['plaza', 'mine'], ['mine', 'pets'], ['plaza', 'flats']];
+const HOW = { grind: 'Its door is on the plaza.', pixel: 'Its door is on the plaza.', style: 'Its door is on the plaza.', woods: 'Leave the plaza by the west gate.', star: 'Leave the plaza by the north gate.', dojo: 'Leave the plaza by the north gate and take the first turning on the right.', cove: 'Leave the plaza by the east gate.', mine: 'Cross the bridge from the plaza pier.', flats: 'Walk out from the pier at low tide.' };
 function trip(id) { // shortest walk from the plaza, as a list of place ids
   const prev = { plaza: null }, q = ['plaza']; for (const c of q) for (const [a, b] of ROADS) { const n = a === c ? b : b === c ? a : null; if (n && !(n in prev)) { prev[n] = c; q.push(n); } }
   const r = []; for (let c = id; c; c = prev[c]) r.unshift(c); return r;

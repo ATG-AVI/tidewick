@@ -26,6 +26,7 @@ The island is one piece of land and every place is reached on foot. Everhaven Pl
 |---|---|---|
 | West, a forest track | Whispering Woods | Frostpeak Village, then Hollow Manor |
 | North, a crystal path | Starport 9 | The Inventor's Lab, then Wonderworld Carnival |
+| North, first turning on the right | Moonwake Dojo | None |
 | East, a sand path | Coral Cove | Bluewater Aquarium, then Pirate's Landing |
 | South, the pier and bridge | My Little Home | Pet Paradise |
 | Doors on the square | The Daily Grind, Pixel Palace, Style Street | None |

@@ -86,6 +86,26 @@ Status: Coming soon
 | Connections | Everhaven Plaza. |
 | Technical complexity | Low to medium. Reuses the character creator. |
 
+### Moonwake Dojo
+
+Status: Coming soon
+
+| | |
+|---|---|
+| Purpose | Friendly contests. Train, then challenge a rival. |
+| Visual identity | Night blue roofs, red posts, warm lanterns, a round moon door. |
+| Environment | A quiet garden with bamboo, blossom and a still pond. |
+| Buildings and interiors | A two-storey hall with a training floor, a sash wall and a tea corner. |
+| NPCs | A very old heron who teaches, and rivals of rising skill. |
+| Interactive objects | Training posts, lanterns, a gong that starts a match. |
+| Mini-games | Ring Out: both sides secretly choose step, guard or sweep, then the moves play out together. First to be nudged off the platform splashes into the pond. Nobody gets hurt. |
+| Quests | Earn each sash, then a last match by moonlight. |
+| Collectibles | Sashes, move scrolls. |
+| Rewards | Ninja outfit, sash colours, a bow emote. |
+| Secrets | A tunnel behind the moon door at low tide. |
+| Connections | Everhaven Plaza, by the first turning past the north gate. |
+| Technical complexity | Medium against computer rivals. High against other players, which needs the multiplayer stage first. |
+
 ## Coastlands
 
 ### Coral Cove
