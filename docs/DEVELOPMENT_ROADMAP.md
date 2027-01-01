@@ -4,7 +4,7 @@ Each stage ends with a review. Nothing in the next stage starts until it is appr
 
 | Stage | Kind | State |
 |---|---|---|
-| 1. Design and visual prototype | Design | Plaza and map approved on 1 January 2027. The café, its loading screen and its mini-game are in review |
+| 1. Design and visual prototype | Design | Plaza, map, and the café with its loading screen and mini-game approved on 1 January 2027 |
 | 2. Finalise one place on paper | Design | Plaza look approved. Its game content is still to be agreed |
 | 3. Foundation | Production | Not started |
 | 4. First place | Production | Not started |

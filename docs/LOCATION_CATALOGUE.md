@@ -28,7 +28,7 @@ Status: Look approved on 1 January 2027, not built yet. The plaza is being kept 
 
 ### The Daily Grind
 
-Status: Design in review, not built yet. Like the plaza it has no neighbours or name signs for now. The cellar is still "Coming soon", and quests, collectibles and secrets are later ideas.
+Status: Look approved on 1 January 2027, not built yet. Like the plaza it has no neighbours or name signs for now. The cellar is still "Coming soon", and quests, collectibles and secrets are later ideas.
 
 | | |
 |---|---|
@@ -37,7 +37,7 @@ Status: Design in review, not built yet. Like the plaza it has no neighbours or 
 | Environment | Counter, mismatched tables, a window seat over the harbour, a little stage with footlights, a bookcase, a bread oven. |
 | Buildings and interiors | One room that fills the whole screen. The cellar hatch is the only other way out. |
 | NPCs | Later: Tansy the cook, a regular who never orders. |
-| Interactive objects | Coffee machine (starts the mini-game), cake stand, record player (music on and off), stage (climb up and dance), window seat (sit), bread oven, cellar hatch, door. Each moves when you point at it. |
+| Interactive objects | Coffee machine (shows the mini-game's name, then asks if you want to play), cake stand, record player (music on and off), stage (climb up and dance), window seat (sit), bread oven, cellar hatch, door. Each moves gently when you point at it; the coffee machine moves most. |
 | Mini-games | Perfect Pour: hold a tap to pour, let go at the line, then drop the topping in the middle. Six drinks, about a minute and a half. Each is a little faster, the last two hide the hints, and perfects in a row earn extra coins. Nothing ends the round early, so nobody fails. |
 | Quests | Find Tansy's lost recipe pages across the island. |
 | Collectibles | Recipe cards, cups, stickers. |

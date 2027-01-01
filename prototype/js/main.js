@@ -10,10 +10,10 @@ const plaza = makePlaza(1), postcard = makePlaza(), cabin = makeCabin(), cafeRoo
 const PLAZA_SPOTS = DOORS.map(([id, name, go]) => ({ id, name, go, hull: plaza.objs.find(o => o.id === id).hull }));
 const ROOMS = {
   plaza: { name: 'Everhaven Plaza', scene: plaza, spots: PLAZA_SPOTS, back: [5.7, 7.7], side: 560, view: sm => [Math.max(Math.min(W / 1120, H / 700), H / (sm ? 800 : 750)), sm ? 200 : 160] },
-  cafe: { name: 'The Daily Grind', scene: cafeRoom, spots: CAFE_SPOTS.map(([id, name, go, hull]) => ({ id, name, go, hull })), back: [1.9, 12.1], side: 520, view: sm => [H / (sm ? 790 : 668), sm ? 150 : 132] },
+  cafe: { name: 'The Daily Grind', scene: cafeRoom, spots: CAFE_SPOTS.map(([id, name, go, hull]) => ({ id, name, go, hull, gentle: !['brew', 'exit', 'cellar'].includes(id) })), back: [1.9, 12.1], side: 520, view: sm => [H / (sm ? 790 : 668), sm ? 150 : 132] },
 };
 const SPOTS = [...ROOMS.plaza.spots, ...ROOMS.cafe.spots], USE = {
-  grind: () => wipe(() => go('cafe-loading')), exit: () => wipe(() => go('game')), brew: () => wipe(() => go('pour')),
+  grind: () => wipe(() => go('cafe-loading')), exit: () => wipe(() => go('game')), brew: () => panel('pour'),
   oven: () => { feel('sleepy'); bubble('', 'sleepy'); }, cake: () => { feel('love'); bubble('', 'love'); }, disc: () => { Sound.music = !Sound.music; Sound.apply(); $$('[data-toggle=music]').forEach(b => b.setAttribute('aria-pressed', Sound.music)); if (Sound.music) act('dance', 3); },
   stage: () => { perch([2.5, 2.6], .4); act('dance', 6); }, seat: () => { perch([.75, 8.5], .66); S.flip = false; act('sit'); },
 };
@@ -106,10 +106,11 @@ function icon(q, k) {
 const PANEL = {
   settings: ['Settings', () => `<div class="set"><label for="v-m">Music volume</label><input id="v-m" data-vol="music" type="range" min="0" max="1" step=".05" value="${Sound.vol.music}"><label for="s-m">Music</label><input id="s-m" data-snd="music" type="checkbox" ${Sound.music ? 'checked' : ''}><label for="v-s">Sound volume</label><input id="v-s" data-vol="sound" type="range" min="0" max="1" step=".05" value="${Sound.vol.sound}"><label for="s-s">Waves and sounds</label><input id="s-s" data-snd="sound" type="checkbox" ${Sound.sound ? 'checked' : ''}><label for="s-d">Evening light</label><input id="s-d" data-opt="dusk" type="checkbox" ${S.dusk ? 'checked' : ''}><label for="s-c">Reduce motion</label><input id="s-c" data-opt="calm" type="checkbox" ${S.calm ? 'checked' : ''}><label for="s-b">Larger text</label><input id="s-b" data-opt="big" type="checkbox" ${S.big ? 'checked' : ''}></div>`],
   credits: ['Credits', () => '<p>All characters, places, icons and sound in this preview were made for Tidewick and are drawn or played by code.</p><p>Lettering: Bagel Fat One by the Bagel Fat Project Authors, and Grandstander by the Grandstander Project Authors. Both use the SIL Open Font License.</p>'],
+  pour: ['Play Perfect Pour?', () => '<p>Make six drinks. Hold a tap to pour, let go at the line, then drop the topping in the middle.</p><div class="row"><button class="btn main" id="pour-yes" autofocus>Play</button><button class="btn" id="pour-no">Not now</button></div>'],
   card: ['', () => '<div class="card-l"><canvas id="doll" width="600" height="720" role="img" aria-label="Your character"></canvas><dl><div><dt>Coins</dt><dd>340</dd></div><div><dt>Stamps</dt><dd>3 of 5</dd></div><div><dt>Days here</dt><dd>12</dd></div></dl></div><div class="card-r"><div class="tabs" id="card-tabs" role="group" aria-label="Your things"></div><div id="card-items" class="look-body"></div></div>'],
 };
 function panel(k) {
-  const [t, fn] = PANEL[k], d = $('#panel'); $('#panel-title').textContent = k === 'card' ? S.name : t; $('#panel-body').innerHTML = fn(); d.classList.toggle('card', k === 'card'); if (!d.open) d.showModal(); if (k === 'card') cardTab(S.cardTab);
+  const [t, fn] = PANEL[k], d = $('#panel'); $('#panel-title').textContent = k === 'card' ? S.name : t; $('#panel-body').innerHTML = fn(); d.classList.toggle('card', k === 'card'); $('#panel-close').hidden = k === 'pour'; if (!d.open) d.showModal(); if (k === 'card') cardTab(S.cardTab);
 }
 function cardTab(k) {
   S.cardTab = k; $('#card-tabs').innerHTML = tabs(CARD_TABS, k, 'cardtab'); const h = $('#card-items'); if (k !== 'stamps') return drawPicker(h, k); h.innerHTML = `<div class="opts">${STAMPS.map(([n, i, got]) => `<div class="opt stamp${got ? '' : ' no'}"><canvas width="168" height="168" data-icon="${i}"></canvas>${n}<small>${got ? 'Earned' : 'Not yet'}</small></div>`).join('')}</div>`; h.querySelectorAll('[data-icon]').forEach(c => icon(c.getContext('2d'), c.dataset.icon));
@@ -125,6 +126,8 @@ function placeSpots({ x, y, z }) {
   const key = [x, y, z].map(n => n.toFixed(1)).join(); if (key === S.spotKey) return; S.spotKey = key;
   for (const s of ROOMS[S.room].spots) { s.px = s.hull.map(p => P(...p)).map(p => [x + p[0] * z, y + p[1] * z]); shape(spotEl[s.id], s.px); }
 }
+// middle and top of a spot on the screen
+const spotPx = id => { const q = SPOTS.find(s => s.id === id).px, x = q.map(p => p[0]); return [(Math.min(...x) + Math.max(...x)) / 2, Math.min(...q.map(p => p[1]))]; };
 const walkTo = (p, goal = null) => { if (S.wipe) return; if (S.perch) { S.p = S.perch.from; S.perch = null; } S.pose = 'idle'; S.path = route(ROOMS[S.room].scene.walk, S.p, p); S.goal = goal; S.used = null; $('#toast').hidden = true; if (!S.path.length) arrive(); };
 function arrive() { const s = S.goal; S.goal = null; if (!s) return; S.used = s.id; S.usedEnd = performance.now() + 2600; if (USE[s.id]) return USE[s.id](); $('#toast').hidden = false; }
 $('#game').addEventListener('pointerdown', e => { if (!S.view || e.target.id !== 'game' && e.target.id !== 'spots') return; const c = S.view, x = (e.clientX - c.x) / c.z, y = (e.clientY - c.y) / c.z, a = x / U, b = y / V, p = [(a + b) / 2, (b - a) / 2], me = P(...S.p); closePops(); if (S.aim) return toss(p); if (Math.abs(x - me[0]) < 20 && y < me[1] && y > me[1] - 66) return panel('card'); S.ping = [...p, performance.now()]; walkTo(p); });
@@ -137,6 +140,7 @@ function pourCard(G) {
     : '<h2>Perfect Pour</h2><ol><li>Look at the picture in the glass.</li><li>Hold the tap that matches.</li><li>Let go at the line.</li><li>Drop the topping in the middle.</li></ol><p class="note">Keyboard: hold 1, 2 or 3. Space drops the topping.</p><div class="row"><button class="btn main" id="pour-play">Play</button><button class="btn" data-go="cafe">Not now</button></div>';
   c.querySelectorAll('[data-bean]').forEach(b => { const q = b.getContext('2d'); q.translate(60, 60); if (b.dataset.bean !== 'true') q.globalAlpha = .22; tapIcon(q, 0, 3.6); }); if (G) $('#pour-play').focus();
 }
+const startPour = () => { S.pour = newPour(); S.pouring = true; $('#pour-card').hidden = true; $('#drop').hidden = true; $('#taps').hidden = false; $('#taps').inert = false; $('.tap').focus({ preventScroll: true }); };
 const poured = v => { if (v) { Sound.blip(v[0] === 3 ? 12 : v[0] ? 7 : -7); $('#pour-say').textContent = v[1]; } };
 const press = i => { if (S.screen === 'pour' && S.pouring) { if (S.pour.phase === 'top') return pourDrop(S.pour); pourStart(S.pour, i); $$('.tap').forEach((b, j) => b.classList.toggle('on', j === S.pour.tap)); } };
 const release = () => { if (S.pour) poured(pourStop(S.pour)); $$('.tap').forEach(b => b.classList.remove('on')); };
@@ -154,7 +158,7 @@ document.addEventListener('click', e => {
   else if (d.tab) { S.tab = d.tab; drawLook(); $(`[data-tab=${d.tab}]`).focus(); } else if (d.cardtab) { cardTab(d.cardtab); $(`[data-cardtab=${d.cardtab}]`).focus(); } else if (d.slot) wear(b);
   else if (d.pop) { const o = $('#' + d.pop), open = o.hidden; closePops(); o.hidden = !open; b.setAttribute('aria-expanded', open); if (open && d.pop === 'emotes') $$('#emotes canvas').forEach(c => face(c, S.look, 2.35, { mood: c.dataset.face })); }
   else if (d.place) showPlace(d.place); else if (d.spot) { const s = SPOTS.find(s => s.id === d.spot); walkTo(s.go, s); } else if (d.act) { act(d.act, 3); closePops(); $('[data-pop=actions]').focus(); } else if (d.mood) { feel(d.mood); bubble('', d.mood); closePops(); $('[data-pop=emotes]').focus(); }
-  else ({ turn: () => S.back = !S.back, try: tryNext, shuffle, 'pour-play': () => { S.pour = newPour(); S.pouring = true; $('#pour-card').hidden = true; $('#drop').hidden = true; $('#taps').hidden = false; $('#taps').inert = false; $('.tap').focus({ preventScroll: true }); }, 'tide-btn': () => { S.tideOut = !S.tideOut; tide(); }, 'place-x': () => { const p = $('.pin[aria-pressed=true]'); closePlace(); p?.focus(); }, 'panel-close': () => $('#panel').close(), throw: () => { if (!e.detail) return toss([S.p[0] + (S.flip ? -2 : 2), S.p[1] + (S.flip ? 2 : -2)]); S.aim = !S.aim; $('#game').classList.toggle('aim', S.aim); b.setAttribute('aria-pressed', S.aim); closePops(); } })[b.id]?.();
+  else ({ turn: () => S.back = !S.back, try: tryNext, shuffle, 'pour-play': startPour, 'pour-yes': () => { $('#panel').close(); wipe(() => { go('pour'); startPour(); }); }, 'tide-btn': () => { S.tideOut = !S.tideOut; tide(); }, 'place-x': () => { const p = $('.pin[aria-pressed=true]'); closePlace(); p?.focus(); }, 'panel-close': () => $('#panel').close(), 'pour-no': () => $('#panel').close(), throw: () => { if (!e.detail) return toss([S.p[0] + (S.flip ? -2 : 2), S.p[1] + (S.flip ? 2 : -2)]); S.aim = !S.aim; $('#game').classList.toggle('aim', S.aim); b.setAttribute('aria-pressed', S.aim); closePops(); } })[b.id]?.();
 });
 addEventListener('keydown', e => { if (e.key !== 'Escape' || $('#panel').open) return; { const b = $('[data-pop][aria-expanded=true]'); closePops(); b?.focus(); if (S.aim) $('#throw').click(); if (S.screen === 'map') $('#place-x')?.click(); if (S.screen === 'pour') go('cafe'); } });
 document.addEventListener('input', e => { const d = e.target.dataset, v = e.target; if (v.id === 'name') { S.name = v.value.trim() || 'Pim'; $$('.pname').forEach(n => n.textContent = S.name); } if (d.vol) { Sound.vol[d.vol] = +v.value; Sound.apply(); } if (d.snd) { Sound[d.snd] = v.checked; $$(`[data-toggle=${d.snd}]`).forEach(b => b.setAttribute('aria-pressed', v.checked)); Sound.apply(); } if (d.opt) { S[d.opt] = v.checked; document.body.classList.toggle('calm', S.calm); document.documentElement.style.setProperty('--u', S.big ? 1.18 : 1); } });
@@ -231,7 +235,8 @@ const DRAW = {
     const sm = W < 760, [z, mid] = R.view(sm), c = P(...S.p), side = Math.max(0, R.side - W / 2 / z), tx = clamp(c[0], -side, side); S.cam = S.cam != null && !S.calm ? lerp(S.cam, tx, 1 - .03 ** dt) : tx;
     const X = W / 2 - S.cam * z, Y = H / 2 - mid * z, night = S.dusk ? SKY.dusk.night : 0; S.view = { x: X, y: Y, z }; if (inn) { g.fillStyle = vg(g, 0, H, '#1d4a5c', '#14283f'); g.fillRect(0, 0, W, H); glow(g, X, Y + 150 * z, 760 * z, '#ffb968', .3); } else sea(g, W, H, t, S.dusk ? SKY.dusk : SKY.day);
     placeSpots(S.view); if (S.used && now > S.usedEnd) { S.used = null; $('#toast').hidden = true; }
-    let hot = null; for (const s of R.spots) { const e = spotEl[s.id], f = e.matches(':focus-visible'), on = !S.aim && e.matches(':hover') || f || S.goal === s || S.used === s.id; if (on) hot = s.id; if (f) S.ring = s; else if (S.ring === s) S.ring = null; OPEN[s.id] = S.calm ? +on : lerp(OPEN[s.id] || 0, +on, 1 - .0009 ** dt); }
+    let hot = null, tag = false; for (const s of R.spots) { const e = spotEl[s.id], f = e.matches(':focus-visible'), on = !S.aim && e.matches(':hover') || f || S.goal === s || S.used === s.id; if (on) hot = s.id; if (on && s.id === 'brew') tag = true; if (f) S.ring = s; else if (S.ring === s) S.ring = null; const to = on ? s.gentle ? .4 : 1 : 0; OPEN[s.id] = S.calm ? to : lerp(OPEN[s.id] || 0, to, 1 - .0009 ** dt); }
+    { const b = $('#game-tag'), q = tag && !$('#panel').open && spotPx('brew'); b.hidden = !q; if (q) { b.style.left = clamp(q[0], 90, W - 90) + 'px'; b.style.top = Math.max(70, q[1] - 8) + 'px'; } }
     if (hot !== S.hot) { S.hot = hot; if (hot) Sound.blip(7); }
     if (S.ping && now - S.ping[2] < 700) { S.pk = (now - S.ping[2]) / 700; } else S.pk = 1;
     const ping = S.pk < 1 ? [{ d: 0, live: g => at(g, S.ping[0], S.ping[1], 0, g => { g.beginPath(); g.ellipse(0, 0, 8 + S.pk * 22, 4 + S.pk * 11, 0, 0, TAU); g.strokeStyle = `rgba(255,255,255,${1 - S.pk})`; g.lineWidth = 4; g.stroke(); }) }] : [];
