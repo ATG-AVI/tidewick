@@ -19,13 +19,15 @@ const snail = { p: [8.6, 14.9], flip: false };
 
 // ---------- navigation between screens ----------
 function go(id) {
-  if (!$('#' + id)?.classList.contains('screen')) id = 'menu';
-  S.screen = id; $$('.screen').forEach(s => s.classList.toggle('on', s.id === id)); $$('#review [data-go]').forEach(b => b.dataset.go === id ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current'));
+  if (!document.getElementById(id)?.classList.contains('screen')) id = 'menu';
+  const moved = S.screen !== id; S.screen = id; $$('.screen').forEach(s => s.classList.toggle('on', s.id === id)); $$('#review [data-go]').forEach(b => b.dataset.go === id ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current'));
   if (location.hash !== '#' + id) history.replaceState(null, '', '#' + id);
-  if ($('#panel').open) $('#panel').close(); $('#talk').hidden = true; $('.belt').hidden = false; S.pose = 'idle';
+  if ($('#panel').open) $('#panel').close(); $('#talk').hidden = true; $('.belt').hidden = false; S.pose = 'idle'; S.back = false; closeEmotes(); $$('.pin').forEach(p => p.setAttribute('aria-pressed', false));
   if (id === 'loading') { S.load = 0; S.tip = -1; } if (id === 'create') drawLook(); if (id === 'auth' && !S.auth) auth('login'); if (id === 'game') { S.cam = null; face($('#face'), S.look, 1.5); } if (id === 'map') { $('#place').hidden = true; layoutMap(); tide(); }
-  resize();
+  resize(); if (moved) { const el = document.getElementById(id); document.title = `${el.getAttribute('aria-label')} - Tidewick design prototype`; el.focus({ preventScroll: true }); }
 }
+const closeEmotes = () => { $('#emotes').hidden = true; $('#emote').setAttribute('aria-expanded', false); };
+const endTalk = () => { $('#talk').hidden = true; $('.belt').hidden = false; spotEl[S.from]?.focus({ preventScroll: true }); };
 function face(c, look, s, full) { const q = c.getContext('2d'); q.setTransform(1, 0, 0, 1, 0, 0); q.clearRect(0, 0, c.width, c.height); q.translate(c.width / 2, full ? c.height - 16 : c.height * .5 + 62 * s); wickling(q, look, { s, t: 1, noShadow: !full }); }
 
 // ---------- log in, sign up ----------
@@ -39,7 +41,7 @@ function auth(k) {
   S.auth = k; const [t, sub, fields, cta, stub] = AUTH[k]; $('#auth-title').textContent = t; $('#auth-sub').textContent = sub; $('#stub-kind').textContent = stub; $$('#auth .tabs button').forEach(b => b.setAttribute('aria-pressed', b.dataset.auth === k));
   $('#auth-form').innerHTML = fields.map(([l, ty, ac]) => `<label>${l}<input type="${ty}" autocomplete="${ac}" required></label>`).join('') + `<div class="row"><button class="btn main">${cta}</button>${k === 'login' ? '<button type="button" class="link" data-auth="forgot">Forgot password?</button>' : k === 'forgot' ? '<button type="button" class="link" data-auth="login">Back to log in</button>' : ''}</div><p class="note" role="status" id="auth-note">Design preview: nothing you type is saved or sent.</p>`;
 }
-$('#auth-form').onsubmit = e => { e.preventDefault(); if (S.auth === 'forgot') return $('#auth-note').textContent = 'In the real game, a reset link would be on its way. Nothing was sent from this preview.'; go(S.auth === 'login' ? 'loading' : 'create'); };
+$('#auth-form').onsubmit = e => { e.preventDefault(); if (S.auth === 'forgot') return $('#auth-note').textContent = 'In the real game, a reset link would be on its way. Nothing was sent from this preview.'; if (S.auth === 'signup') { const n = $('#name'); n.value = $('#auth-form input').value.trim().slice(0, 14); n.dispatchEvent(new Event('input', { bubbles: true })); } go(S.auth === 'login' ? 'loading' : 'create'); };
 
 // ---------- character creation ----------
 const TABS = { skin: 'Body', hair: 'Wick', outfit: 'Outfit', hat: 'Hat', extra: 'Extras' };
@@ -97,22 +99,23 @@ function panel(k) {
 $('#spots').innerHTML = SPOTS.map(s => `<button class="spot" data-spot="${s.id}"><span>${s.verb || s.name}${s.soon ? '<small>Coming soon</small>' : ''}</span></button>`).join('');
 const spotEl = Object.fromEntries($$('.spot').map(e => [e.dataset.spot, e]));
 const walkTo = (p, goal = null) => { S.path = route(plaza.walk, S.p, p); S.goal = goal; $('#talk').hidden = true; $('.belt').hidden = false; if (!S.path.length) arrive(); };
-function arrive() { const s = S.goal; S.goal = null; if (!s) return; s.soon ? say({ name: s.name, say: ['Coming soon. The sign is up and the door is locked.'] }, 0) : say(s, 0); }
+function arrive() { const s = S.goal; S.goal = null; if (!s) return; S.from = s.id; s.soon ? say({ name: s.name, say: ['Coming soon. The sign is up and the door is locked.'] }, 0) : say(s, 0); }
 function say(s, i) {
   S.talk = [s, i]; $('#talk').hidden = false; $('.belt').hidden = true; $('#talk-name').textContent = s.name; $('#talk-text').textContent = s.say[i]; $('#talk-face').hidden = !s.look; if (s.look) face($('#talk-face'), s.look, 1.9);
   $('#talk-row').innerHTML = (s.say[i + 1] ? '<button class="btn small" id="talk-next">Tell me more</button>' : '') + '<button class="btn small" id="talk-end">Goodbye</button>'; $('#talk-row button').focus({ preventScroll: true }); Sound.blip(i * 3);
 }
-$('#game').addEventListener('pointerdown', e => { if (e.target.id !== 'game' && e.target.id !== 'spots') return; const c = S.view, x = (e.clientX - c.x) / c.z, y = (e.clientY - c.y) / c.z, a = x / U, b = y / V, p = [(a + b) / 2, (b - a) / 2]; S.ping = [...p, performance.now()]; walkTo(p); });
+$('#game').addEventListener('pointerdown', e => { if (!S.view || e.target.id !== 'game' && e.target.id !== 'spots') return; const c = S.view, x = (e.clientX - c.x) / c.z, y = (e.clientY - c.y) / c.z, a = x / U, b = y / V, p = [(a + b) / 2, (b - a) / 2]; S.ping = [...p, performance.now()]; walkTo(p); });
 
 // ---------- events ----------
 document.addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return; const d = b.dataset; Sound.blip();
-  if (d.go) go(d.go); else if (d.auth) { auth(d.auth); if (S.screen !== 'auth') go('auth'); } else if (d.panel) panel(d.panel);
+  if (d.go) go(d.go); else if (d.auth) { const inForm = b.closest('form'); auth(d.auth); if (inForm) $('#auth-form input').focus(); if (S.screen !== 'auth') go('auth'); } else if (d.panel) panel(d.panel);
   else if (d.toggle) { Sound[d.toggle] = !Sound[d.toggle]; b.setAttribute('aria-pressed', Sound[d.toggle]); Sound.apply(); }
   else if (d.tab) { S.tab = d.tab; drawLook(); $(`[data-tab=${d.tab}]`).focus(); } else if (d.set) { S.look[d.set] = d.v; const n = $('#look-body').scrollTop; drawLook(); $('#look-body').scrollTop = n; $(`#look-body [data-set="${d.set}"][data-v="${d.v}"]`).focus(); }
-  else if (d.place) showPlace(d.place); else if (d.wear) { S.look.hat = d.wear; face($('#face'), S.look, 1.5); panel('inventory'); $(`[data-wear="${d.wear}"]`).focus(); } else if (d.spot) { const s = SPOTS.find(s => s.id === d.spot); walkTo(s.go, s); } else if (d.emote) { act(d.emote, 2.6); $('#emotes').hidden = true; $('#emote').setAttribute('aria-expanded', false); }
-  else ({ turn: () => S.back = !S.back, wave: () => { S.back = false; act('wave', 2); }, shuffle, 'tide-btn': () => { S.tideOut = !S.tideOut; tide(); }, 'place-x': () => { $('#place').hidden = true; $('.pin[aria-pressed=true]')?.focus(); }, 'panel-close': () => $('#panel').close(), emote: () => { const o = $('#emotes'); o.hidden = !o.hidden; b.setAttribute('aria-expanded', !o.hidden); }, 'talk-next': () => say(S.talk[0], S.talk[1] + 1), 'talk-end': () => { $('#talk').hidden = true; $('.belt').hidden = false; } })[b.id]?.();
+  else if (d.place) showPlace(d.place); else if (d.wear) { S.look.hat = d.wear; face($('#face'), S.look, 1.5); panel('inventory'); $(`[data-wear="${d.wear}"]`).focus(); } else if (d.spot) { const s = SPOTS.find(s => s.id === d.spot); walkTo(s.go, s); } else if (d.emote) { act(d.emote, 2.6); closeEmotes(); $('#emote').focus(); }
+  else ({ turn: () => S.back = !S.back, wave: () => { S.back = false; act('wave', 2); }, shuffle, 'tide-btn': () => { S.tideOut = !S.tideOut; tide(); }, 'place-x': () => { $('#place').hidden = true; $('.pin[aria-pressed=true]')?.focus(); }, 'panel-close': () => $('#panel').close(), emote: () => { const o = $('#emotes'); o.hidden = !o.hidden; b.setAttribute('aria-expanded', !o.hidden); }, 'talk-next': () => say(S.talk[0], S.talk[1] + 1), 'talk-end': endTalk })[b.id]?.();
 });
+addEventListener('keydown', e => { if (e.key !== 'Escape' || $('#panel').open) return; if (!$('#talk').hidden) endTalk(); else if (!$('#emotes').hidden) { closeEmotes(); $('#emote').focus(); } });
 document.addEventListener('input', e => { const d = e.target.dataset, v = e.target; if (v.id === 'name') { S.name = v.value.trim() || 'Pim'; $$('.pname').forEach(n => n.textContent = S.name); } if (d.vol) { Sound.vol[d.vol] = +v.value; Sound.apply(); } if (d.snd) { Sound[d.snd] = v.checked; $$(`[data-toggle=${d.snd}]`).forEach(b => b.setAttribute('aria-pressed', v.checked)); Sound.apply(); } if (d.opt) { S[d.opt] = v.checked; document.body.classList.toggle('calm', S.calm); document.documentElement.style.setProperty('--u', S.big ? 1.18 : 1); } });
 addEventListener('hashchange', () => go(location.hash.slice(1))); addEventListener('resize', () => { resize(); if (S.screen === 'map') layoutMap(); });
 function resize() { D = Math.min(2, devicePixelRatio || 1); W = innerWidth; H = innerHeight; cv.width = W * D; cv.height = H * D; }
@@ -152,7 +155,7 @@ const DRAW = {
   },
   map(t) {
     const sc = $('.scroller'), r = $('#sheet').getBoundingClientRect(); sea(g, W, H, t, SKY.day); g.save(); g.translate(r.left, r.top); g.scale(M.s, M.s); M.k = lerp(M.k ?? 0, S.tideOut ? 1 : 0, S.calm ? 1 : .05); const k = M.k;
-    for (const [a, b, mx, my] of ROUTES) { const A = REGIONS[a].at, B = REGIONS[b].at, p = () => { g.beginPath(); g.moveTo(...A); g.quadraticCurveTo(mx, my, ...B); }; g.lineCap = 'round'; if (k > .02) { for (const [w, c] of [[62, 'rgba(255,255,255,.45)'], [48, '#e8c184'], [34, '#f8dfa6']]) { p(); g.globalAlpha = k; g.strokeStyle = c; g.lineWidth = w * (.5 + k * .5); g.stroke(); } } g.globalAlpha = 1 - k; p(); g.setLineDash([1, 17]); g.strokeStyle = '#fff'; g.lineWidth = 6; g.stroke(); g.setLineDash([]); g.globalAlpha = 1; }
+    for (const [a, b, mx, my] of ROUTES) { const A = REGIONS[a].at, B = REGIONS[b].at, p = () => { g.beginPath(); g.moveTo(...A); g.quadraticCurveTo(mx, my, ...B); }; g.lineCap = 'round'; if (k > .02) { for (const [w, c] of [[62, 'rgba(255,255,255,.45)'], [48, '#e8c184'], [34, '#f8dfa6']]) { p(); g.globalAlpha = k; g.strokeStyle = c; g.lineWidth = w * (.5 + k * .5); g.stroke(); } } g.globalAlpha = a === 'heart' ? 1 - k : 0; p(); g.setLineDash([1, 17]); g.strokeStyle = '#fff'; g.lineWidth = 6; g.stroke(); g.setLineDash([]); g.globalAlpha = 1; }
     if (k > .02) { g.globalAlpha = k; for (const [rx, ry, c] of [[138, 62, 'rgba(255,255,255,.5)'], [126, 54, '#e8c184'], [112, 45, '#f8dfa6']]) ell(g, 785, 800, rx * (.7 + .3 * k), ry * (.7 + .3 * k), c); for (const [x, y, c] of [[720, 790, '#ff9a86'], [850, 805, '#b39ae6'], [815, 775, '#fff']]) { ell(g, x, y, 7, 5, c); } g.globalAlpha = 1; }
     for (const [id, s] of Object.entries(regions).sort((a, b) => REGIONS[a[0]].at[1] - REGIONS[b[0]].at[1])) scene(s, ...REGIONS[id].at, .88, t, 0);
     plaza.env.night = 0; scene(plaza, 800, 335, .37, t, 0); for (const [i, s, c] of [[0, .9, '#ff8a7a'], [1, .8, '#ffcf4a'], [2, .85, '#b39ae6']]) { const a = t * .05 + i * 2.1; g.save(); g.translate(800 + Math.cos(a) * (330 + i * 30), 520 + Math.sin(a) * (225 + i * 12)); g.globalAlpha = 1 - k * .9; sailboat(g, t + i, c, s); g.restore(); } g.restore(); clouds(g, W, H * .5, t, .35);

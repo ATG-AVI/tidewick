@@ -23,7 +23,7 @@
 <canvas id="stage" aria-hidden="true"></canvas>
 
 <main>
-  <section id="menu" class="screen" aria-label="Main menu">
+  <section id="menu" class="screen" tabindex="-1" aria-label="Main menu">
     <div class="menu-col">
       <h1 class="logo" aria-label="Tidewick"><span aria-hidden="true" class="back">T<i>ı</i>dew<i>ı</i>ck</span><span aria-hidden="true" class="front">T<i>ı</i>dew<i>ı</i>ck</span></h1>
       <p class="tag">Everything here washed in on a tide. So did you.</p>
@@ -36,12 +36,12 @@
     </div>
   </section>
 
-  <section id="loading" class="screen" aria-label="Loading screen">
+  <section id="loading" class="screen" tabindex="-1" aria-label="Loading screen">
     <div class="sign load-sign"><p class="to">Sailing to</p><h2>Everhaven Plaza</h2><p>Heartlands</p></div>
     <div class="load-foot"><p id="tip" class="tip"></p><div id="bar" role="progressbar" aria-label="Loading Everhaven Plaza" aria-valuemin="0" aria-valuemax="100"></div></div>
   </section>
 
-  <section id="auth" class="screen" aria-label="Log in or sign up">
+  <section id="auth" class="screen" tabindex="-1" aria-label="Log in or sign up">
     <div class="ticket">
       <div class="ticket-main">
         <div class="tabs" role="group" aria-label="Ticket type"><button data-auth="login">Log in</button><button data-auth="signup">Sign up</button><button data-auth="guest">Guest</button></div>
@@ -52,7 +52,7 @@
     <button class="btn small back-btn" data-go="menu">Back to menu</button>
   </section>
 
-  <section id="create" class="screen" aria-label="Create your character">
+  <section id="create" class="screen" tabindex="-1" aria-label="Create your character">
     <div class="turn"><button class="btn small" id="turn">Turn around</button><button class="btn small" id="wave">Wave</button><button class="btn small" id="shuffle">Surprise me</button></div>
     <div class="locker sign">
       <h2>Who stepped off the ferry?</h2>
@@ -63,20 +63,20 @@
     </div>
   </section>
 
-  <section id="map" class="screen" aria-label="World map">
+  <section id="map" class="screen" tabindex="-1" aria-label="World map">
     <div class="scroller" tabindex="-1"><div class="sheet" id="sheet"></div></div>
     <div class="map-top"><div class="sign map-title"><h2>The Tidewick Isles</h2><p id="tide-line"></p></div><button class="btn small" id="tide-btn"></button><button class="btn small" data-go="game">Close map</button></div>
     <div class="sign place" id="place" aria-live="polite" hidden></div>
   </section>
 
-  <section id="game" class="screen" aria-label="Everhaven Plaza">
+  <section id="game" class="screen" tabindex="-1" aria-label="Everhaven Plaza">
     <div id="spots"></div>
     <button class="hud who" data-panel="profile" aria-label="Your profile"><canvas id="face" width="144" height="144"></canvas><span><b class="pname">Pim</b><small>Wick glow 4</small><i class="meter"><i></i></i></span></button>
     <div class="hud place-sign sign"><h2>Everhaven Plaza</h2><p id="tide-chip"></p></div>
     <div class="hud right"><span class="coins"><svg aria-hidden="true"><use href="#i-coin"/></svg><b>340</b><span class="sr">coins</span></span><button class="btn small ico" data-panel="settings" aria-label="Settings"><svg><use href="#i-gear"/></svg></button></div>
     <button class="hud quest" data-panel="quests"><b>The clock runs slow</b><span class="done">Ask Marrow about the Tide Clock</span><span>Look for the missing cog near the fountain</span><small>1 of 3 steps</small></button>
     <nav class="hud belt" aria-label="Game tools"><button data-panel="inventory"><svg aria-hidden="true"><use href="#i-satchel"/></svg>Satchel</button><button data-go="map"><svg aria-hidden="true"><use href="#i-map"/></svg>Map</button><button data-panel="quests"><svg aria-hidden="true"><use href="#i-book"/></svg>Journal</button><button id="emote" aria-expanded="false"><svg aria-hidden="true"><use href="#i-smile"/></svg>Emotes</button><div id="emotes" hidden><button data-emote="wave">Wave</button><button data-emote="dance">Dance</button></div></nav>
-    <div class="talk sign" id="talk" role="dialog" aria-label="Conversation" hidden><canvas id="talk-face" width="220" height="220"></canvas><div><h3 id="talk-name"></h3><p id="talk-text"></p><div class="row" id="talk-row"></div></div></div>
+    <div class="talk sign" id="talk" role="dialog" aria-labelledby="talk-name" aria-describedby="talk-text" hidden><canvas id="talk-face" width="220" height="220"></canvas><div><h3 id="talk-name"></h3><p id="talk-text" aria-live="polite"></p><div class="row" id="talk-row"></div></div></div>
   </section>
 </main>
 

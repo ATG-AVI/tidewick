@@ -12,7 +12,7 @@ Rules that hold in every location:
 - **Light:** from the upper left. Tops are lightest, left faces medium, right faces darkest.
 - **Shadows:** violet, never grey or black, and always cast to the right.
 - **Highlights:** warm lamplight, never pure white.
-- **Scale:** a wickling is about 1.6 units tall including the wick, a door about 1.8, a lamp post about 2, a shop wall 3 to 4.
+- **Scale:** a wickling is about 2 units tall including the wick and 1.5 without, a door about 1.8, a lamp post about 2, a shop wall 3 to 4.
 - **One oversized object per building** says what it is: a cup, a joystick, a button.
 
 ## Colour

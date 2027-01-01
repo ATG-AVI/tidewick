@@ -16,7 +16,7 @@ Status: Design in review
 | Visual identity | Harbour square in coral, teal and lamp yellow under a striped lighthouse. |
 | Environment | Round mosaic with a compass star, the Tide Clock fountain, market stalls, pier, blossom trees. |
 | Buildings and interiors | The Great Lamp (climbable), ferry office, and doors to the café, arcade and tailor. |
-| NPCs | Marrow the harbour keeper, Odd Brindle the fruit seller, Juno who counts things. |
+| NPCs | Marrow the harbour keeper, Odd Brindle the fruit seller, Juno who counts things, and Tansy from the café. |
 | Interactive objects | Tide Clock, notice board, signpost, stalls, benches, ferry bell. |
 | Mini-games | Crate Stack: load the ferry before it leaves. |
 | Quests | The clock runs slow; three daily notices. |
@@ -167,7 +167,7 @@ Status: Coming soon
 | Collectibles | Leaves, creature sightings, seeds. |
 | Rewards | Forest clothing, a lantern upgrade. |
 | Secrets | Paths rearrange when off screen. |
-| Connections | Frostpeak by chairlift, Hollow Manor by moor road. |
+| Connections | Heartlands by ferry or sand path, Frostpeak by chairlift, Hollow Manor by moor road. |
 | Technical complexity | Medium. Reuses core systems with a changing layout. |
 
 ### Frostpeak Village
@@ -229,7 +229,7 @@ Status: Coming soon
 | Collectibles | Star charts, meteorites, mission patches. |
 | Rewards | Star suits, floating furniture. |
 | Secrets | A radio that answers with your own earlier words. |
-| Connections | The Inventor's Lab, Heartlands. |
+| Connections | The Inventor's Lab, Wonderworld Carnival, Heartlands. |
 | Technical complexity | High. A second movement mode for low gravity. |
 
 ### The Inventor's Lab
