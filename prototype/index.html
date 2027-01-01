@@ -38,7 +38,7 @@
   </section>
 
   <section id="loading" class="screen" tabindex="-1" aria-label="Loading screen">
-    <div class="sign load-sign"><p class="to">Sailing to</p><h2>Everhaven Plaza</h2><p>Heartlands</p></div>
+    <div class="sign load-sign"><p class="to" id="load-to">Sailing to</p><h2 id="load-name">Everhaven Plaza</h2><p>Heartlands</p></div>
     <div class="load-foot"><p id="tip" class="tip"></p><div id="bar" role="progressbar" aria-label="Loading Everhaven Plaza" aria-valuemin="0" aria-valuemax="100"></div></div>
   </section>
 
@@ -66,7 +66,7 @@
 
   <section id="map" class="screen" tabindex="-1" aria-label="World map">
     <div class="scroller" tabindex="-1"><div class="sheet" id="sheet"></div></div>
-    <div class="map-top"><div class="sign map-title"><h2>Tidewick Island</h2><p id="tide-line"></p></div><button class="btn small" id="tide-btn"></button><button class="btn small" data-go="game">Close map</button></div>
+    <div class="map-top"><div class="sign map-title"><h2>Tidewick Island</h2><p id="tide-line"></p></div><button class="btn small" id="tide-btn"></button><button class="btn small" data-go="room">Close map</button></div>
     <div class="sign place" id="place" aria-live="polite" hidden></div>
   </section>
 
@@ -85,13 +85,19 @@
     <button class="hud hint map-btn" data-go="map" aria-label="Map"><svg aria-hidden="true"><use href="#i-map"/></svg></button>
     <div id="toast" role="status" hidden>Coming soon</div>
   </section>
+
+  <section id="pour" class="screen" tabindex="-1" aria-label="Perfect Pour mini-game">
+    <button class="btn small pour-x" data-go="cafe">Leave</button>
+    <div id="taps" role="group" aria-label="Taps: hold to pour"></div><button id="drop" class="btn main" hidden>Drop it</button><p id="pour-say" class="sr" role="status"></p>
+    <div id="pour-card" class="sign" hidden></div>
+  </section>
 </main>
 
 <dialog id="panel" class="sign" aria-labelledby="panel-title"><header><h2 id="panel-title"></h2><button class="btn small" id="panel-close">Close</button></header><div id="panel-body"></div></dialog>
 
-<details id="review"><summary>Design screens</summary><div><button data-go="menu">Main menu</button><button data-go="loading">Loading</button><button data-go="auth">Log in and sign up</button><button data-go="create">Character creation</button><button data-go="map">World map</button><button data-go="game">In game</button></div></details>
+<details id="review"><summary>Design screens</summary><div><button data-go="menu">Main menu</button><button data-go="loading">Loading</button><button data-go="auth">Log in and sign up</button><button data-go="create">Character creation</button><button data-go="map">World map</button><button data-go="game">Plaza</button><button data-go="cafe-loading">Café loading</button><button data-go="cafe">Café</button><button data-go="pour">Café mini-game</button></div></details>
 
 <script src="js/art.js"></script><script src="js/character.js"></script><script src="js/props.js"></script><script src="js/scene.js"></script><script src="js/world.js"></script>
-<script src="js/map.js"></script><script src="js/audio.js"></script><script src="js/main.js"></script>
+<script src="js/map.js"></script><script src="js/cafe.js"></script><script src="js/audio.js"></script><script src="js/main.js"></script>
 </body>
 </html>

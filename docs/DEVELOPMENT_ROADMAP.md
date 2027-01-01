@@ -4,7 +4,7 @@ Each stage ends with a review. Nothing in the next stage starts until it is appr
 
 | Stage | Kind | State |
 |---|---|---|
-| 1. Design and visual prototype | Design | Plaza and map approved on 1 January 2027 |
+| 1. Design and visual prototype | Design | Plaza and map approved on 1 January 2027. The café, its loading screen and its mini-game are in review |
 | 2. Finalise one place on paper | Design | Plaza look approved. Its game content is still to be agreed |
 | 3. Foundation | Production | Not started |
 | 4. First place | Production | Not started |
@@ -13,7 +13,7 @@ Each stage ends with a review. Nothing in the next stage starts until it is appr
 
 ## 1. Design and visual prototype
 
-Six documents and a browser prototype of the main screens. Everhaven Plaza is the only painted place. The prototype's walking, doors and gates are mock-ups for judging the feel, and none of that code is meant to be kept.
+Six documents and a browser prototype of the main screens. Every place is designed here first, one at a time, before game coding starts. Everhaven Plaza and The Daily Grind are painted so far. The prototype's walking, doors, gates and mini-game are mock-ups for judging the feel, and none of that code is meant to be kept.
 
 ## 2. Finalise one place
 

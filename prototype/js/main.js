@@ -4,17 +4,35 @@ const S = { screen: 'menu', look: { ...HERO }, name: 'Pim', dusk: false, calm: m
 const REDUCED = () => S.calm;
 const cv = $('#stage'), g = cv.getContext('2d'); let W, H, D;
 // the log in and loading pages keep the plaza as a little island at dusk
-const plaza = makePlaza(1), postcard = makePlaza(), cabin = makeCabin();
+const plaza = makePlaza(1), postcard = makePlaza(), cabin = makeCabin(), cafeRoom = makeCafe();
 
-const SPOTS = DOORS.map(([id, name, go]) => ({ id, name, go, hull: plaza.objs.find(o => o.id === id).hull }));
+// Places you can walk around. use: what happens when you get there; anything without one says "Coming soon".
+const PLAZA_SPOTS = DOORS.map(([id, name, go]) => ({ id, name, go, hull: plaza.objs.find(o => o.id === id).hull }));
+const ROOMS = {
+  plaza: { name: 'Everhaven Plaza', scene: plaza, spots: PLAZA_SPOTS, back: [5.7, 7.7], side: 560, view: sm => [Math.max(Math.min(W / 1120, H / 700), H / (sm ? 800 : 750)), sm ? 200 : 160] },
+  cafe: { name: 'The Daily Grind', scene: cafeRoom, spots: CAFE_SPOTS.map(([id, name, go, hull]) => ({ id, name, go, hull })), back: [1.9, 12.1], side: 520, view: sm => [H / (sm ? 790 : 668), sm ? 150 : 132] },
+};
+const SPOTS = [...ROOMS.plaza.spots, ...ROOMS.cafe.spots], USE = {
+  grind: () => wipe(() => go('cafe-loading')), exit: () => wipe(() => go('game')), brew: () => wipe(() => go('pour')),
+  oven: () => { feel('sleepy'); bubble('', 'sleepy'); }, cake: () => { feel('love'); bubble('', 'love'); }, disc: () => { Sound.music = !Sound.music; Sound.apply(); $$('[data-toggle=music]').forEach(b => b.setAttribute('aria-pressed', Sound.music)); if (Sound.music) act('dance', 3); },
+  stage: () => { perch([2.5, 2.6], .4); act('dance', 6); }, seat: () => { perch([.75, 8.5], .66); S.flip = false; act('sit'); },
+};
+// step up onto something you cannot walk on; the next walk starts from the floor beside it
+const perch = (p, z) => { S.perch = { from: S.p, z }; S.p = p; };
+const wipe = fn => { if (S.calm) return fn(); const q = P(...S.p), v = S.view; S.wipe = { at: performance.now(), fn, x: v.x + q[0] * v.z, y: v.y + (q[1] - 34) * v.z }; };
+// the same screens under the names used in links
+const VIA = { game: ['game', 'plaza'], cafe: ['game', 'cafe'], loading: ['loading', 'plaza'], 'cafe-loading': ['loading', 'cafe'] };
 
 // ---------- navigation between screens ----------
 function go(id) {
-  if (!document.getElementById(id)?.classList.contains('screen')) id = 'menu';
-  const moved = S.screen !== id; S.screen = id; $$('.screen').forEach(s => s.classList.toggle('on', s.id === id)); $$('#review [data-go]').forEach(b => b.dataset.go === id ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current'));
-  if (location.hash !== '#' + id) history.replaceState(null, '', '#' + id);
+  if (S.wipe?.fn) S.wipe = null; if (id === 'room') id = S.room === 'cafe' ? 'cafe' : 'game'; const link = id, via = VIA[id]; if (via) id = via[0];
+  if (id === 'game' && S.room !== via[1]) { S.p = S.room ? ROOMS[via[1]].back : via[1] === 'cafe' ? ROOMS.cafe.back : S.p; S.room = via[1]; S.perch = S.spotKey = null; S.path = []; for (const s of SPOTS) { OPEN[s.id] = 0; spotEl[s.id].hidden = !ROOMS[S.room].spots.includes(s); } $('#game').setAttribute('aria-label', ROOMS[S.room].name); }
+  if (id === 'loading') { S.to = via[1]; const n = ROOMS[S.to].name; $('#load-to').textContent = S.to === 'cafe' ? 'Off to' : 'Sailing to'; $('#load-name').textContent = n; $('#bar').setAttribute('aria-label', `Loading ${n}`); }
+  if (!document.getElementById(id)?.classList.contains('screen')) return go('menu');
+  const moved = S.at !== link; S.at = link; S.screen = id; $$('.screen').forEach(s => s.classList.toggle('on', s.id === id)); $$('#review [data-go]').forEach(b => b.dataset.go === link ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current'));
+  if (location.hash !== '#' + link) history.replaceState(null, '', '#' + link);
   if ($('#panel').open) $('#panel').close(); S.goal = S.used = null; $('#toast').hidden = true; S.pose = 'idle'; S.back = false; S.mood = null; S.aim = false; $('#bubble').hidden = true; closePops(); $$('.pin').forEach(p => p.setAttribute('aria-pressed', false));
-  if (id === 'loading') { S.load = 0; S.tip = -1; } if (id === 'create') drawLook(); if (id === 'auth' && !S.auth) auth('login'); if (id === 'game') { S.cam = null; face($('#face'), S.look, 1.5); } if (id === 'map') { $('#place').hidden = true; layoutMap(); tide(); }
+  if (id === 'loading') { S.load = 0; S.tip = -1; S.run = newRun(); $('#loading').classList.toggle('run', S.to === 'cafe'); } if (id === 'create') drawLook(); if (id === 'pour') pourCard(); if (id === 'auth' && !S.auth) auth('login'); if (id === 'game') { S.cam = null; face($('#face'), S.look, 1.5); } if (id === 'map') { $('#place').hidden = true; layoutMap(); tide(); }
   resize(); if (moved) { const el = document.getElementById(id); document.title = `${el.getAttribute('aria-label')} - Tidewick design prototype`; el.focus({ preventScroll: true }); }
 }
 const closePops = () => { $$('.pop').forEach(o => o.hidden = true); $$('[data-pop]').forEach(b => b.setAttribute('aria-expanded', false)); };
@@ -100,16 +118,33 @@ function drawDoll(t) { const c = $('#doll'); if (!c || !$('#panel').open) return
 
 // ---------- in-game ----------
 // Invisible buttons cut to the shape of each building and gate. Hover and focus open them; see OPEN.
-$('#spots').innerHTML = SPOTS.map(s => `<button class="spot" data-spot="${s.id}" aria-label="${s.name}, coming soon"></button>`).join('');
+$('#spots').innerHTML = SPOTS.map(s => `<button class="spot" data-spot="${s.id}" aria-label="${s.name}${USE[s.id] ? '' : ', coming soon'}"></button>`).join('');
 const spotEl = Object.fromEntries($$('.spot').map(e => [e.dataset.spot, e]));
 function shape(e, q) { const l = Math.min(...q.map(p => p[0])), t = Math.min(...q.map(p => p[1])); Object.assign(e.style, { left: l + 'px', top: t + 'px', width: Math.max(...q.map(p => p[0])) - l + 'px', height: Math.max(...q.map(p => p[1])) - t + 'px', clipPath: `polygon(${q.map(p => `${p[0] - l}px ${p[1] - t}px`)})` }); }
 function placeSpots({ x, y, z }) {
   const key = [x, y, z].map(n => n.toFixed(1)).join(); if (key === S.spotKey) return; S.spotKey = key;
-  for (const s of SPOTS) { s.px = s.hull.map(p => P(...p)).map(p => [x + p[0] * z, y + p[1] * z]); shape(spotEl[s.id], s.px); }
+  for (const s of ROOMS[S.room].spots) { s.px = s.hull.map(p => P(...p)).map(p => [x + p[0] * z, y + p[1] * z]); shape(spotEl[s.id], s.px); }
 }
-const walkTo = (p, goal = null) => { S.path = route(plaza.walk, S.p, p); S.goal = goal; S.used = null; $('#toast').hidden = true; if (!S.path.length) arrive(); };
-function arrive() { const s = S.goal; S.goal = null; if (!s) return; S.used = s.id; S.usedEnd = performance.now() + 2600; $('#toast').hidden = false; }
+const walkTo = (p, goal = null) => { if (S.wipe) return; if (S.perch) { S.p = S.perch.from; S.perch = null; } S.pose = 'idle'; S.path = route(ROOMS[S.room].scene.walk, S.p, p); S.goal = goal; S.used = null; $('#toast').hidden = true; if (!S.path.length) arrive(); };
+function arrive() { const s = S.goal; S.goal = null; if (!s) return; S.used = s.id; S.usedEnd = performance.now() + 2600; if (USE[s.id]) return USE[s.id](); $('#toast').hidden = false; }
 $('#game').addEventListener('pointerdown', e => { if (!S.view || e.target.id !== 'game' && e.target.id !== 'spots') return; const c = S.view, x = (e.clientX - c.x) / c.z, y = (e.clientY - c.y) / c.z, a = x / U, b = y / V, p = [(a + b) / 2, (b - a) / 2], me = P(...S.p); closePops(); if (S.aim) return toss(p); if (Math.abs(x - me[0]) < 20 && y < me[1] && y > me[1] - 66) return panel('card'); S.ping = [...p, performance.now()]; walkTo(p); });
+
+// ---------- Perfect Pour ----------
+// S.pouring is true while a round is being played; the card shows before and after.
+function pourCard(G) {
+  S.pouring = false; if (!G) S.pour = newPour(); $('#drop').hidden = true; $('#taps').hidden = false; const c = $('#pour-card'), r = G && pourScore(G); c.hidden = false; $('#taps').inert = true;
+  c.innerHTML = G ? `<h2>${['', 'A bit of a splash', 'Nicely poured', 'Perfect shift!'][r.beans]}</h2><p class="beans" role="img" aria-label="${r.beans} of 3 beans">${[1, 2, 3].map(i => `<canvas width="120" height="120" data-bean="${i <= r.beans}"></canvas>`).join('')}</p><p>You earned <b>${r.got + r.bonus} coins</b>${r.bonus ? `, with ${r.bonus} extra for perfects in a row` : ''}.</p><p class="note">Design preview: coins are not added yet.</p><div class="row"><button class="btn main" id="pour-play">Play again</button><button class="btn" data-go="cafe">Back to the café</button></div>`
+    : '<h2>Perfect Pour</h2><ol><li>Look at the picture in the glass.</li><li>Hold the tap that matches.</li><li>Let go at the line.</li><li>Drop the topping in the middle.</li></ol><p class="note">Keyboard: hold 1, 2 or 3. Space drops the topping.</p><div class="row"><button class="btn main" id="pour-play">Play</button><button class="btn" data-go="cafe">Not now</button></div>';
+  c.querySelectorAll('[data-bean]').forEach(b => { const q = b.getContext('2d'); q.translate(60, 60); if (b.dataset.bean !== 'true') q.globalAlpha = .22; tapIcon(q, 0, 3.6); }); if (G) $('#pour-play').focus();
+}
+const poured = v => { if (v) { Sound.blip(v[0] === 3 ? 12 : v[0] ? 7 : -7); $('#pour-say').textContent = v[1]; } };
+const press = i => { if (S.screen === 'pour' && S.pouring) { if (S.pour.phase === 'top') return pourDrop(S.pour); pourStart(S.pour, i); $$('.tap').forEach((b, j) => b.classList.toggle('on', j === S.pour.tap)); } };
+const release = () => { if (S.pour) poured(pourStop(S.pour)); $$('.tap').forEach(b => b.classList.remove('on')); };
+$('#taps').innerHTML = TAPS.map(([n, c], i) => `<button class="tap hint" data-tap="${i}" aria-label="${n}" style="--c:${c}"><canvas width="120" height="120" aria-hidden="true"></canvas></button>`).join('');
+$$('.tap').forEach((b, i) => { const q = b.firstChild.getContext('2d'); q.translate(60, 60); tapIcon(q, i, 3.2); b.onpointerdown = e => { if (e.button === 0) press(i); }; b.oncontextmenu = e => e.preventDefault(); b.onkeydown = e => { if ((e.key === ' ' || e.key === 'Enter') && !e.repeat) press(i); }; });
+for (const e of ['pointerup', 'pointercancel', 'keyup', 'blur']) addEventListener(e, release); addEventListener('keydown', e => { if (e.repeat) return; if ('123'.includes(e.key)) press(e.key - 1); if (S.screen === 'loading' && [' ', 'ArrowUp', 'Enter'].includes(e.key) && !e.target.closest('button')) hop(S.run); });
+$('#pour').addEventListener('pointerdown', e => { if (S.pouring && !e.target.closest('.pour-x') && S.pour.phase === 'top') pourDrop(S.pour); }); $('#drop').onclick = $('#drop').onkeydown = e => { if (e.type === 'click' || e.key === ' ' || e.key === 'Enter') pourDrop(S.pour); };
+$('#loading').addEventListener('pointerdown', () => hop(S.run));
 
 // ---------- events ----------
 document.addEventListener('click', e => {
@@ -119,9 +154,9 @@ document.addEventListener('click', e => {
   else if (d.tab) { S.tab = d.tab; drawLook(); $(`[data-tab=${d.tab}]`).focus(); } else if (d.cardtab) { cardTab(d.cardtab); $(`[data-cardtab=${d.cardtab}]`).focus(); } else if (d.slot) wear(b);
   else if (d.pop) { const o = $('#' + d.pop), open = o.hidden; closePops(); o.hidden = !open; b.setAttribute('aria-expanded', open); if (open && d.pop === 'emotes') $$('#emotes canvas').forEach(c => face(c, S.look, 2.35, { mood: c.dataset.face })); }
   else if (d.place) showPlace(d.place); else if (d.spot) { const s = SPOTS.find(s => s.id === d.spot); walkTo(s.go, s); } else if (d.act) { act(d.act, 3); closePops(); $('[data-pop=actions]').focus(); } else if (d.mood) { feel(d.mood); bubble('', d.mood); closePops(); $('[data-pop=emotes]').focus(); }
-  else ({ turn: () => S.back = !S.back, try: tryNext, shuffle, 'tide-btn': () => { S.tideOut = !S.tideOut; tide(); }, 'place-x': () => { const p = $('.pin[aria-pressed=true]'); closePlace(); p?.focus(); }, 'panel-close': () => $('#panel').close(), throw: () => { if (!e.detail) return toss([S.p[0] + (S.flip ? -2 : 2), S.p[1] + (S.flip ? 2 : -2)]); S.aim = !S.aim; $('#game').classList.toggle('aim', S.aim); b.setAttribute('aria-pressed', S.aim); closePops(); } })[b.id]?.();
+  else ({ turn: () => S.back = !S.back, try: tryNext, shuffle, 'pour-play': () => { S.pour = newPour(); S.pouring = true; $('#pour-card').hidden = true; $('#drop').hidden = true; $('#taps').hidden = false; $('#taps').inert = false; $('.tap').focus({ preventScroll: true }); }, 'tide-btn': () => { S.tideOut = !S.tideOut; tide(); }, 'place-x': () => { const p = $('.pin[aria-pressed=true]'); closePlace(); p?.focus(); }, 'panel-close': () => $('#panel').close(), throw: () => { if (!e.detail) return toss([S.p[0] + (S.flip ? -2 : 2), S.p[1] + (S.flip ? 2 : -2)]); S.aim = !S.aim; $('#game').classList.toggle('aim', S.aim); b.setAttribute('aria-pressed', S.aim); closePops(); } })[b.id]?.();
 });
-addEventListener('keydown', e => { if (e.key !== 'Escape' || $('#panel').open) return; { const b = $('[data-pop][aria-expanded=true]'); closePops(); b?.focus(); if (S.aim) $('#throw').click(); if (S.screen === 'map') $('#place-x')?.click(); } });
+addEventListener('keydown', e => { if (e.key !== 'Escape' || $('#panel').open) return; { const b = $('[data-pop][aria-expanded=true]'); closePops(); b?.focus(); if (S.aim) $('#throw').click(); if (S.screen === 'map') $('#place-x')?.click(); if (S.screen === 'pour') go('cafe'); } });
 document.addEventListener('input', e => { const d = e.target.dataset, v = e.target; if (v.id === 'name') { S.name = v.value.trim() || 'Pim'; $$('.pname').forEach(n => n.textContent = S.name); } if (d.vol) { Sound.vol[d.vol] = +v.value; Sound.apply(); } if (d.snd) { Sound[d.snd] = v.checked; $$(`[data-toggle=${d.snd}]`).forEach(b => b.setAttribute('aria-pressed', v.checked)); Sound.apply(); } if (d.opt) { S[d.opt] = v.checked; document.body.classList.toggle('calm', S.calm); document.documentElement.style.setProperty('--u', S.big ? 1.18 : 1); } });
 $('#chat').onsubmit = e => { e.preventDefault(); const i = $('#chat input'), v = i.value.trim(); if (v) bubble(v); i.value = ''; };
 $('#emotes').innerHTML = Object.entries(MOODS).map(([k, n]) => `<button data-mood="${k}"><canvas width="168" height="168" data-face="${k}"></canvas>${n}</button>`).join(''); $('#actions').innerHTML = Object.entries(ACTIONS).map(([k, n]) => `<button data-act="${k}">${n}</button>`).join('');
@@ -142,14 +177,16 @@ const DRAW = {
     for (let i = 0; i < 4; i++) gull(g, (i * 260 + t * 26) % (W + 200) - 100, H * (.14 + i * .05) + Math.sin(t + i) * 10, t + i, .8);
   },
   loading(t, now, dt) {
-    S.load = Math.min(100, S.load + dt * 15 * (1 + .6 * Math.sin(now / 400))); const n = S.load | 0, z = Math.max(.6, Math.min(W / 1400, H / 1020)); sea(g, W, H, t, SKY.dusk, 1); clouds(g, W, H, t, .7); scene(postcard, W * (W < 760 ? .5 : .56), W < 760 ? H * .42 : 365 * z, z, t, SKY.dusk.night, [actor([11.2, 12.6], (g, t) => otter(g, S.look, { s: .62, t }))]);
-    const TIPS = ['Click your character to open your card and change clothes.', 'Doors and gates open when you point at them.', 'Use the emotes button to show how you feel.', 'Every gate out of the plaza leads somewhere.'], k = Math.floor(n / 26) % 4; if (k !== S.tip) { S.tip = k; $('#tip').textContent = TIPS[k]; }
+    S.load = Math.min(100, S.load + dt * (S.to === 'cafe' ? 24 : 26) * (1 + .6 * Math.sin(now / 400))); // pretend loading: about four seconds
+    const n = S.load | 0, z = Math.max(.6, Math.min(W / 1400, H / 1020)), cafe = S.to === 'cafe'; if (cafe) drawRun(g, W, H, t, dt, S.load, S.look, S.run); else { sea(g, W, H, t, SKY.dusk, 1); clouds(g, W, H, t, .7); scene(postcard, W * (W < 760 ? .5 : .56), W < 760 ? H * .42 : 365 * z, z, t, SKY.dusk.night, [actor([11.2, 12.6], (g, t) => otter(g, S.look, { s: .62, t }))]); }
+    const TIPS = cafe ? CAFE_TIPS : ['Click your character to open your card and change clothes.', 'Doors and gates open when you point at them.', 'Use the emotes button to show how you feel.', 'Every gate out of the plaza leads somewhere.'], k = cafe ? Math.min(2, n / 38 | 0) : Math.floor(n / 26) % 4; if (k !== S.tip) { S.tip = k; $('#tip').textContent = TIPS[k]; }
+    const b = $('#bar'), v = cafe ? n > 99 ? 'Ready' : n + '%' : n > 99 ? 'Nearly ashore' : n + '%'; if (b.textContent !== v) { b.textContent = v; b.setAttribute('aria-valuenow', n); }
+    if (S.load >= 100) { S.hold = (S.hold || 0) + dt; if (S.hold > .7) { S.hold = 0; go(cafe ? 'cafe' : 'game'); } } else S.hold = 0; if (cafe) return;
     const top = H * .79, x0 = W * .1, x1 = W * .9, bx = lerp(x0, x1, n / 100), wy = (x, i) => top + i * 20 + Math.sin(x * .012 + t * (1.2 - i * .3) + i * 2) * 8;
     const wave = (i, c) => { g.beginPath(); g.moveTo(0, H); for (let x = 0; x <= W + 20; x += 20) g.lineTo(x, wy(x, i)); g.lineTo(W, H); g.closePath(); g.fillStyle = c; g.fill(); };
     wave(0, '#58b7c6'); g.setLineDash([2, 16]); g.lineCap = 'round'; g.strokeStyle = '#fff'; g.lineWidth = 5; g.beginPath(); for (let x = x0; x <= bx; x += 8) g.lineTo(x, wy(x, 0) + 9); g.stroke(); g.setLineDash([]);
     g.save(); g.translate(x1 + 10, wy(x1, 0) + 6); rr(g, -12, -50, 24, 54, 5, hg(g, -12, 12, '#fff8ea', '#c9b9d6')); rr(g, -12, -36, 24, 13, 0, '#e9574f'); rr(g, -8, -68, 16, 18, 3, n > 98 ? '#fff0a8' : '#7c89b8'); poly(g, [[-13, -68], [0, -84], [13, -68]], '#2f8f9d'); if (n > 98) glow(g, 0, -60, 130, '#ffd25e', .9); g.restore();
-    g.save(); g.translate(bx - 26, wy(bx, 0) + 5); sailboat(g, t, '#ff8a7a', 1.15); g.restore(); wave(1, '#2f8fae'); wave(2, '#1b6a8c'); const b = $('#bar'), v = n > 99 ? 'Nearly ashore' : n + '%'; if (b.textContent !== v) { b.textContent = v; b.setAttribute('aria-valuenow', n); }
-    if (S.load >= 100) { S.hold = (S.hold || 0) + dt; if (S.hold > 1.1) { S.hold = 0; go('game'); } } else S.hold = 0;
+    g.save(); g.translate(bx - 26, wy(bx, 0) + 5); sailboat(g, t, '#ff8a7a', 1.15); g.restore(); wave(1, '#2f8fae'); wave(2, '#1b6a8c');
   },
   auth(t) {
     sea(g, W, H, t, SKY.day, 1); clouds(g, W, H, t, .95); const z = Math.min(W / 900, H / 560, 2.6) * (W < 760 ? .7 : 1), x = W < 760 ? W * .5 : W * .25, y = W < 760 ? H * .3 : H * .58;
@@ -182,14 +219,19 @@ const DRAW = {
     const [mx, my] = town(13.2, 14.6), up = S.calm ? 0 : Math.abs(Math.sin(t * 2.6)) * 9; g.save(); g.translate(mx, my); otter(g, S.look, { s: .46, t, pose: 'wave' }); g.translate(0, -62 - up); poly(g, [[-13, -12], [13, -12], [0, 6]], '#ffc73d', INK, 3); g.restore();
     g.restore(); clouds(g, W, H * .5, t, .3);
   },
+  pour(t, now, dt) {
+    const G = S.pour; if (!G) return; if (G.say) G.say[2] += dt; const was = G.phase, lv = G.level, v = S.pouring ? pourStep(G, dt) : null; poured(v); const top = S.pouring && /top|drop/.test(G.phase); if ($('#drop').hidden === top) { $('#drop').hidden = !top; $('#taps').hidden = top; if (document.activeElement === document.body || $('#pour').contains(document.activeElement)) (top ? $('#drop') : $('.tap')).focus({ preventScroll: true }); } if (G.tap != null && Math.floor(G.level * 14) > Math.floor(lv * 14)) Sound.blip(Math.floor(G.level * 14) - 5);
+    if (G.phase === 'end' && was !== 'end') { S.pouring = false; pourCard(G); } drawPour(g, W, H, t, G, S.look);
+  },
   game(t, now, dt) {
+    const R = ROOMS[S.room], inn = S.room === 'cafe';
     if (now > S.poseEnd || S.path.length) S.pose = 'idle'; if (now > S.moodEnd) S.mood = null; let move = false;
     if (S.path.length) { let d = dt * 4; while (d > 0 && S.path.length) { const n = S.path[0], x = n[0] - S.p[0], y = n[1] - S.p[1], l = Math.hypot(x, y); S.flip = x - y < -.02 ? true : x - y > .02 ? false : S.flip; S.up = x + y < -.05; if (l <= d) { S.p = n; S.path.shift(); d -= l; } else { S.p = [S.p[0] + x / l * d, S.p[1] + y / l * d]; d = 0; } } move = true; if (!S.path.length) { S.up = false; arrive(); } }
     // One fixed view of the whole square. Only screens too narrow for it follow the player.
-    const sm = W < 760, z = Math.max(Math.min(W / 1120, H / 700), H / (sm ? 800 : 750)), c = P(...S.p), side = Math.max(0, 560 - W / 2 / z), tx = clamp(c[0], -side, side); S.cam = S.cam != null && !S.calm ? lerp(S.cam, tx, 1 - .03 ** dt) : tx;
-    const X = W / 2 - S.cam * z, Y = H / 2 - (sm ? 200 : 160) * z, night = S.dusk ? SKY.dusk.night : 0; S.view = { x: X, y: Y, z }; sea(g, W, H, t, S.dusk ? SKY.dusk : SKY.day);
+    const sm = W < 760, [z, mid] = R.view(sm), c = P(...S.p), side = Math.max(0, R.side - W / 2 / z), tx = clamp(c[0], -side, side); S.cam = S.cam != null && !S.calm ? lerp(S.cam, tx, 1 - .03 ** dt) : tx;
+    const X = W / 2 - S.cam * z, Y = H / 2 - mid * z, night = S.dusk ? SKY.dusk.night : 0; S.view = { x: X, y: Y, z }; if (inn) { g.fillStyle = vg(g, 0, H, '#1d4a5c', '#14283f'); g.fillRect(0, 0, W, H); glow(g, X, Y + 150 * z, 760 * z, '#ffb968', .3); } else sea(g, W, H, t, S.dusk ? SKY.dusk : SKY.day);
     placeSpots(S.view); if (S.used && now > S.usedEnd) { S.used = null; $('#toast').hidden = true; }
-    let hot = null; for (const s of SPOTS) { const e = spotEl[s.id], f = e.matches(':focus-visible'), on = !S.aim && e.matches(':hover') || f || S.goal === s || S.used === s.id; if (on) hot = s.id; if (f) S.ring = s; else if (S.ring === s) S.ring = null; OPEN[s.id] = S.calm ? +on : lerp(OPEN[s.id] || 0, +on, 1 - .0009 ** dt); }
+    let hot = null; for (const s of R.spots) { const e = spotEl[s.id], f = e.matches(':focus-visible'), on = !S.aim && e.matches(':hover') || f || S.goal === s || S.used === s.id; if (on) hot = s.id; if (f) S.ring = s; else if (S.ring === s) S.ring = null; OPEN[s.id] = S.calm ? +on : lerp(OPEN[s.id] || 0, +on, 1 - .0009 ** dt); }
     if (hot !== S.hot) { S.hot = hot; if (hot) Sound.blip(7); }
     if (S.ping && now - S.ping[2] < 700) { S.pk = (now - S.ping[2]) / 700; } else S.pk = 1;
     const ping = S.pk < 1 ? [{ d: 0, live: g => at(g, S.ping[0], S.ping[1], 0, g => { g.beginPath(); g.ellipse(0, 0, 8 + S.pk * 22, 4 + S.pk * 11, 0, 0, TAU); g.strokeStyle = `rgba(255,255,255,${1 - S.pk})`; g.lineWidth = 4; g.stroke(); }) }] : [];
@@ -200,15 +242,18 @@ const DRAW = {
     // little dust puffs behind the feet, and trees that fade when you walk behind them
     S.dust = (S.dust || []).filter(d => now - d[2] < 500); if (move && !S.calm && now - (S.dustAt || 0) > 170) { S.dustAt = now; S.dust.push([...S.p, now]); }
     for (const [x, y, at0] of S.dust) { const k = (now - at0) / 500; ping.push({ d: x + y - .1, live: g => at(g, x, y, 0, g => { for (const s of [-1, 1]) ell(g, s * (4 + k * 7), -2 - k * 6, 3 + k * 4, 2.4 + k * 3, `rgba(255,255,255,${.6 * (1 - k)})`); }) }); }
-    const pink = plaza.objs.find(o => o.bloom); if (pink && !S.calm) for (let i = 0; i < 5; i++) { const k = (t * .16 + i / 5) % 1; ping.push({ d: pink.d + .1, live: g => at(g, pink.x, pink.y, 0, g => ell(g, -30 + i * 15 + Math.sin(t * 1.6 + i * 2) * 10 - k * 26, -74 + k * 76, 3.4, 2.2, `rgba(255,214,226,${Math.min(1, 4 * (1 - k))})`)) }); }
-    for (const o of plaza.objs) if (o.sway) { const q = P(o.x, o.y), b = o.d > S.p[0] + S.p[1] && Math.abs(q[0] - c[0]) < 46 && q[1] - c[1] < 120; o.fade = S.calm ? +b : lerp(o.fade || 0, +b, .15); }
-    const bub = $('#bubble'); if (now > S.bubEnd) bub.hidden = true; else { const q = P(...S.p); bub.style.left = clamp(X + q[0] * z, 110, W - 110) + 'px'; bub.style.top = Y + (q[1] - 76) * z + 'px'; }
-    scene(plaza, X, Y, z, t, night, [actor(S.p, g => otter(g, S.look, { s: .62, t: move ? now / 1000 : t, pose: move ? 'walk' : S.pose, mood: S.mood, k: (now - S.poseAt) / 600, flip: S.flip, back: S.up && move })), ...ping]);
-    boat(X + BOAT[0] * z, Y + BOAT[1] * z, .85 * z, t, { night }); for (let i = 0; i < 2; i++) gull(g, (i * 620 + t * 34) % (W + 200) - 100, H * (.1 + i * .07), t + i, 1.1);
+    const pink = R.scene.objs.find(o => o.bloom); if (pink && !S.calm) for (let i = 0; i < 5; i++) { const k = (t * .16 + i / 5) % 1; ping.push({ d: pink.d + .1, live: g => at(g, pink.x, pink.y, 0, g => ell(g, -30 + i * 15 + Math.sin(t * 1.6 + i * 2) * 10 - k * 26, -74 + k * 76, 3.4, 2.2, `rgba(255,214,226,${Math.min(1, 4 * (1 - k))})`)) }); }
+    for (const o of plaza.objs) if (!inn && o.sway) { const q = P(o.x, o.y), b = o.d > S.p[0] + S.p[1] && Math.abs(q[0] - c[0]) < 46 && q[1] - c[1] < 120; o.fade = S.calm ? +b : lerp(o.fade || 0, +b, .15); }
+    const bub = $('#bubble'); if (now > S.bubEnd) bub.hidden = true; else { const q = P(...S.p); bub.style.left = clamp(X + q[0] * z, 110, W - 110) + 'px'; bub.style.top = Y + (q[1] - 76 - (S.perch ? S.perch.z * Z : 0)) * z + 'px'; }
+    scene(R.scene, X, Y, z, t, night, [actor(S.p, g => { if (S.perch) g.translate(0, -S.perch.z * Z); otter(g, S.look, { s: .62, t: move ? now / 1000 : t, pose: move ? 'walk' : S.pose, mood: S.mood, k: (now - S.poseAt) / 600, flip: S.flip, back: S.up && move }); }), ...ping]);
+    if (!inn) boat(X + BOAT[0] * z, Y + BOAT[1] * z, .85 * z, t, { night }); if (!inn) for (let i = 0; i < 2; i++) gull(g, (i * 620 + t * 34) % (W + 200) - 100, H * (.1 + i * .07), t + i, 1.1);
     if (S.ring) for (const [c, w] of [['#123047', 8], ['#fff', 4]]) { g.beginPath(); S.ring.px.forEach((p, i) => i ? g.lineTo(...p) : g.moveTo(...p)); g.closePath(); g.strokeStyle = c; g.lineWidth = w; g.lineJoin = 'round'; g.stroke(); }
     if (S.used) { const s = SPOTS.find(s => s.id === S.used), b = $('#toast').style, xs = s.px.map(p => p[0]), ys = s.px.map(p => p[1]); b.left = clamp((Math.min(...xs) + Math.max(...xs)) / 2, 90, W - 90) + 'px'; b.top = Math.max(112, Math.min(...ys) - 6) + 'px'; }
   },
 };
 let boatNow = [0, 0], last = 0, clock = 3;
-function frame(now) { const dt = Math.min(.05, (now - last) / 1000 || 0); last = now; if (!S.calm) clock += dt; g.setTransform(D, 0, 0, D, 0, 0); g.clearRect(0, 0, W, H); DRAW[S.screen](clock, now, dt); drawDoll(clock); requestAnimationFrame(frame); }
+function frame(now) { const dt = Math.min(.05, (now - last) / 1000 || 0); last = now; if (!S.calm) clock += dt; g.setTransform(D, 0, 0, D, 0, 0); g.clearRect(0, 0, W, H); DRAW[S.screen](clock, now, dt); drawDoll(clock);
+  if (S.wipe) { // a round hatch closes on you and opens again on the next screen
+    const w = S.wipe, k = (now - w.at) / 420; if (k >= 1 && w.fn) { const f = w.fn; w.fn = null; w.at = now; f(); w.x = W / 2; w.y = H / 2; } const r = Math.hypot(W, H) * (w.fn ? 1 - clamp(k) : clamp((now - w.at) / 420)) ** 1.6; g.beginPath(); g.rect(0, 0, W, H); g.arc(w.x, w.y, Math.max(0, r), 0, TAU, true); g.fillStyle = INK; g.fill(); if (!w.fn && now - w.at > 420) S.wipe = null;
+  } requestAnimationFrame(frame); }
 (async () => { await Promise.all([document.fonts.load('40px "Bagel Fat One"'), document.fonts.load('800 40px Grandstander')]).catch(() => {}); document.body.classList.toggle('calm', S.calm); { const q = $('#stamp').getContext('2d'); q.translate(126, 258); otter(q, HERO, { s: 2, t: 1, noShadow: true }); } tide(); resize(); go(location.hash.slice(1) || 'menu'); requestAnimationFrame(frame); })();
