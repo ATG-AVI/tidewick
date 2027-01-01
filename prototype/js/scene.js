@@ -31,9 +31,11 @@ class Scene {
     for (const p of this.outlines || []) foam(g, p, t); put(this.base);
     const all = actors.length ? [...this.objs, ...actors].sort((a, b) => a.d - b.d) : this.objs;
     for (const o of all) {
+      g.globalAlpha = 1 - .6 * (o.fade || 0);
       if (o.spr) { if (o.sway && !REDUCED()) { const p = P(o.x, o.y); g.save(); g.translate(p[0], p[1]); g.transform(1, 0, Math.sin(t * 1.3 + o.x * .6 + o.y * .3) * o.sway, 1, 0, 0); g.translate(-p[0], -p[1]); put(o.spr); g.restore(); } else put(o.spr); }
       o.live && o.live(g, t, E);
     }
+    g.globalAlpha = 1;
     if (E.night) { nightTint(g, g.canvas.width, g.canvas.height, E.night); this.lights(g, t, E); }
   }
   lights(g, t, E) {
@@ -63,8 +65,11 @@ function neck(g, n) {
   const R = rng(9), [x, y, w, d] = n.path; flat(g, 0, 0, 0, g => { rr(g, x, y, w, d, .6, n.stone[1]); for (let i = 0; i < 90; i++) { const a = x + .2 + R() * (w - .5), b = y + .2 + R() * (d - .4); ell(g, a, b, .16 + R() * .14, .12 + R() * .1, n.stone[0]); } }); g.restore();
 }
 function plazaGround(g) {
-  const pts = PLAZA.pts; NECKS.filter(n => !n.front).forEach(n => neck(g, n)); island(g, pts); NECKS.filter(n => n.front).forEach(n => neck(g, n));
-  const top = pts.map(p => P(...p)); g.save(); g.beginPath(); top.forEach((p, i) => i ? g.lineTo(...p) : g.moveTo(...p)); g.closePath(); g.clip();
+  const pts = PLAZA.pts; NECKS.filter(n => !n.front).forEach(n => neck(g, n)); island(g, pts); NECKS.filter(n => n.front).forEach(n => neck(g, n)); paving(g); pier(g);
+}
+// The square and its paths. The world map uses this too, so the two always match.
+function paving(g) {
+  const top = PLAZA.pts.map(p => P(...p)); g.save(); g.beginPath(); top.forEach((p, i) => i ? g.lineTo(...p) : g.moveTo(...p)); g.closePath(); g.clip();
   const R = rng(5); for (let i = 0; i < 260; i++) { const p = P(R() * 18, R() * 18); line(g, [[p[0], p[1]], [p[0] + 2, p[1] - 5]], R() > .5 ? '#a9dd8c' : '#7dc573', 1.6); }
   const stones = ['#f1e4d4', '#eadccf', '#f6ebdb'], edge = '#cdbcc4';
   const pave = (x, y, w, d) => flat(g, 0, 0, 0, g => { rr(g, x - .12, y - .12, w + .24, d + .24, .3, edge); const q = .9; for (let j = 0; j * q < d; j++) for (let i = -1; i * q * 1.5 < w; i++) { const a = Math.max(x, x + i * q * 1.5 + (j % 2) * q * .75), b = Math.min(x + w, x + (i + 1) * q * 1.5 + (j % 2) * q * .75), e = Math.min(y + d, y + (j + 1) * q); if (b - a > .1 && e - y - j * q > .1) rr(g, a + .025, y + j * q + .025, b - a - .05, e - y - j * q - .05, .1, stones[R() * 3 | 0]); } });
@@ -75,7 +80,8 @@ function plazaGround(g) {
     ell(g, 0, 0, 1.64, 1.64, '#8fd6d2'); for (let i = 0; i < 8; i += 1) { g.save(); g.rotate(i * Math.PI / 4); const l = i % 2 ? 1.75 : 2.4; poly(g, [[.3, -.22], [l, 0], [.3, 0]], '#31708f'); poly(g, [[.3, .22], [l, 0], [.3, 0]], '#ffcf4a'); g.restore(); } ell(g, 0, 0, .34, .34, '#fff3dc');
   });
   g.restore();
-  // pier
+}
+function pier(g) {
   for (const [x, y] of [[5.1, 19.8], [7.1, 19.8], [5.1, 22], [7.1, 22]]) cyl(g, x, y, -1.5, .14, 1.9, '#8a5a52', { top: '#d9a97c' });
   box(g, 5, 18.3, -.16, 2.2, 4, .16, '#b87a52'); flat(g, 5, 18.3, 0, g => { for (let i = 0; i < 13; i++) rr(g, .02, i * .308 + .02, 2.16, .27, .03, ['#dfa570', '#d5965f', '#e6b27f'][i % 3]); });
 }

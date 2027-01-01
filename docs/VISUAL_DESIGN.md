@@ -65,7 +65,7 @@ The interface is harbour signage, not a web page. Panels are enamel signs with a
 - **Map:** its own round button at the bottom right, outside the bar.
 - **Top of the screen:** coins and settings on the right. Nothing else.
 - **Player card:** your otter in a scene on the left, everything you own on the right.
-- **Map screen:** the whole island in one picture, with a landmark for each place and the paths drawn between them.
+- **Map screen:** the whole island in one picture. The plaza on it is the real plaza drawn small, by the same code. Every other place is a small model of what the catalogue says will be built there, standing on its own ground: snow, forest, moor, mint rock, sand or sea. Paths leave from the plaza's real gates. No labels: pointing at a place lifts it and shows its name.
 
 - Lamp yellow means "you can do this" and is used for little else.
 - The place itself is the menu. Doors and gates have no floating labels. Pointing at one opens it, spills warm light and moves its roof object. Keyboard focus does the same and adds an outline.

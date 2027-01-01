@@ -62,16 +62,14 @@ function toss(to) { S.aim = false; $('#game').classList.remove('aim'); $('#throw
 let M = { s: 1 };
 function layoutMap() {
   const s = Math.max(.72, Math.min(innerWidth / 1600, innerHeight / 1000)), sh = $('#sheet'); M.s = s; sh.style.width = 1600 * s + 'px'; sh.style.height = 1000 * s + 'px'; sh.style.marginTop = Math.max(0, (innerHeight - 1000 * s) / 2) + 'px';
-  if (!sh.children.length) {
-    sh.innerHTML = Object.values(REGIONS).map(([n, x, y]) => `<div class="region" data-x="${x}" data-y="${y}">${n}</div>`).join('') + PLACES.map(p => `<button class="pin${p.sample ? ' sample' : ''}" data-place="${p.id}" data-x="${p.x}" data-y="${p.y + 14}" aria-pressed="false">${p.name}<small>${p.sample ? 'You are here' : 'Coming soon'}</small></button>`).join('');
-  }
-  for (const e of sh.children) { e.style.left = e.dataset.x * s + 'px'; e.style.top = e.dataset.y * s + 'px'; }
-  const sc = $('.scroller'); sc.scrollLeft = 760 * s - innerWidth / 2; sc.scrollTop = 520 * s - innerHeight / 2;
+  if (!sh.children.length) sh.innerHTML = ['plaza', ...ORDER.filter(i => i !== 'plaza'), 'flats'].map(spot).map(p => `<button class="pin" data-place="${p.id}" aria-label="${p.name}, ${p.sample ? 'you are here' : 'coming soon'}" aria-pressed="false"></button>`).join('') + '<div id="map-tag" aria-hidden="true" hidden></div>';
+  $$('.pin').forEach(e => shape(e, SITES[e.dataset.place].hit.map(p => [p[0] * s, p[1] * s])));
+  const sc = $('.scroller'); sc.scrollLeft = 760 * s - innerWidth / 2; sc.scrollTop = 560 * s - innerHeight / 2;
 }
 function tide() { $('#tide-btn').textContent = S.tideOut ? 'Show high tide' : 'Show low tide'; $('#tide-line').textContent = S.tideOut ? 'Low tide: you can walk out to the flats' : 'Pick a place to see the way there'; const f = $('[data-place=flats]'); if (f) f.hidden = !S.tideOut; if (!S.tideOut && S.dest === 'flats') closePlace(); }
 function closePlace() { $('#place').hidden = true; S.dest = null; $$('.pin').forEach(b => b.setAttribute('aria-pressed', false)); }
 function showPlace(id) {
-  const p = spot(id), box = $('#place'), way = trip(id).map(i => spot(i).name); S.dest = id; $$('.pin').forEach(b => b.setAttribute('aria-pressed', b.dataset.place === id)); box.hidden = false; if (innerWidth < 760) $('.scroller').scrollTo({ left: p.x * M.s - innerWidth / 2, top: p.y * M.s - innerHeight * .36 });
+  const p = spot(id), box = $('#place'), way = trip(id).map(i => spot(i).name); S.dest = id; $$('.pin').forEach(b => b.setAttribute('aria-pressed', b.dataset.place === id)); box.hidden = false; if (innerWidth < 1200) $('.scroller').scrollTo({ left: SITES[id].foot[0] * M.s - innerWidth * (innerWidth < 760 ? .5 : .32), top: SITES[id].foot[1] * M.s - innerHeight * .4 });
   box.innerHTML = `<h2>${p.name}</h2><p>${p.line}</p>${p.sample ? '' : `<p class="way"><b>Way there</b> ${HOW[trip(id)[1]]}${way.length > 2 ? ` Then walk on${way.length > 3 ? ` past ${way.slice(2, -1).join(' and ')}` : ''} to ${p.name}.` : ''}</p>`}<div class="row">${p.sample ? '<button class="btn small" data-go="game">Go there</button>' : '<b class="soon">Coming soon</b>'}<button class="btn small" id="place-x">Close</button></div>`;
 }
 
@@ -103,9 +101,10 @@ function drawDoll(t) { const c = $('#doll'); if (!c || !$('#panel').open) return
 // Invisible buttons cut to the shape of each building and gate. Hover and focus open them; see OPEN.
 $('#spots').innerHTML = SPOTS.map(s => `<button class="spot" data-spot="${s.id}" aria-label="${s.name}, coming soon"></button>`).join('');
 const spotEl = Object.fromEntries($$('.spot').map(e => [e.dataset.spot, e]));
+function shape(e, q) { const l = Math.min(...q.map(p => p[0])), t = Math.min(...q.map(p => p[1])); Object.assign(e.style, { left: l + 'px', top: t + 'px', width: Math.max(...q.map(p => p[0])) - l + 'px', height: Math.max(...q.map(p => p[1])) - t + 'px', clipPath: `polygon(${q.map(p => `${p[0] - l}px ${p[1] - t}px`)})` }); }
 function placeSpots({ x, y, z }) {
   const key = [x, y, z].map(n => n.toFixed(1)).join(); if (key === S.spotKey) return; S.spotKey = key;
-  for (const s of SPOTS) { const q = s.hull.map(p => P(...p)).map(p => [x + p[0] * z, y + p[1] * z]), l = Math.min(...q.map(p => p[0])), t = Math.min(...q.map(p => p[1])), e = spotEl[s.id].style; s.px = q; e.left = l + 'px'; e.top = t + 'px'; e.width = Math.max(...q.map(p => p[0])) - l + 'px'; e.height = Math.max(...q.map(p => p[1])) - t + 'px'; e.clipPath = `polygon(${q.map(p => `${p[0] - l}px ${p[1] - t}px`)})`; }
+  for (const s of SPOTS) { s.px = s.hull.map(p => P(...p)).map(p => [x + p[0] * z, y + p[1] * z]); shape(spotEl[s.id], s.px); }
 }
 const walkTo = (p, goal = null) => { S.path = route(plaza.walk, S.p, p); S.goal = goal; S.used = null; $('#toast').hidden = true; if (!S.path.length) arrive(); };
 function arrive() { const s = S.goal; S.goal = null; if (!s) return; S.used = s.id; S.usedEnd = performance.now() + 2600; $('#toast').hidden = false; }
@@ -162,13 +161,25 @@ const DRAW = {
   },
   map(t) {
     const r = $('#sheet').getBoundingClientRect(), z = M.s * D; sea(g, W, H, t, SKY.day);
-    if (M.z !== z) { M.z = z; M.c = document.createElement('canvas'); M.c.width = 1600 * z; M.c.height = 1000 * z; const q = M.c.getContext('2d'); q.scale(z, z); paintMap(q); }
-    g.save(); g.translate(r.left, r.top); g.scale(M.s, M.s); for (const o of [ISLE, ISLET]) { g.save(); g.translate(...o.at); foam(g, o.pts, t); g.restore(); }
+    const paint = (w, h, fn) => { const c = document.createElement('canvas'); c.width = Math.ceil(w * z); c.height = Math.ceil(h * z); const q = c.getContext('2d'); q.scale(z, z); fn(q); return c; };
+    if (M.z !== z) { M.z = z; M.c = paint(1600, 1000, paintMap); for (const id of ORDER) { const s = SITES[id], [l, u, w, d] = s.box; s.spr = paint(l + w, u + d, q => { q.translate(l - s.at[0], u - s.at[1]); drawSite(q, s); }); } }
+    const pins = $$('.pin'), pin = pins.find(e => e.matches(':focus-visible')) || pins.find(e => e.matches(':hover')) || pins.find(e => e.dataset.place === S.dest), hot = pin?.dataset.place;
+    if (hot !== M.hot) { M.hot = hot; if (hot) Sound.blip(7); const tag = $('#map-tag'); tag.hidden = !hot; if (hot) { const p = spot(hot), q = SITES[hot].hit; tag.innerHTML = `${p.name}<small>${p.sample ? 'You are here' : 'Coming soon'}</small>`; tag.style.left = clamp((Math.min(...q.map(p => p[0])) + Math.max(...q.map(p => p[0]))) / 2, 110 / M.s, 1600 - 110 / M.s) * M.s + 'px'; tag.style.top = Math.max(64, (Math.min(...q.map(p => p[1])) - 8) * M.s) + 'px'; } }
+    g.save(); g.translate(r.left, r.top); g.scale(M.s, M.s); foam(g, ISLE.pts, t); foam(g, ISLET.pts, t);
     const k = M.k = lerp(M.k ?? 0, S.tideOut ? 1 : 0, S.calm ? 1 : .05);
-    if (k > .02) { g.globalAlpha = k; for (const [rx, ry, w, c] of [[132, 52, 34, 'rgba(255,255,255,.5)'], [120, 44, 26, '#e8c184'], [108, 36, 16, '#f8dfa6']]) { ell(g, 860, 884, rx, ry, c); line(g, [[835, 700], [858, 870]], c, w); } for (const [x, y, c] of [[790, 880, '#ff9a86'], [925, 890, '#b39ae6'], [905, 866, '#fff']]) ell(g, x, y, 7, 5, c); g.globalAlpha = 1; }
-    g.drawImage(M.c, 0, 0, 1600, 1000); mapLive(g, t); if (k > .02) { g.globalAlpha = k; curve(g, ROADS.at(-1)); g.strokeStyle = '#fff2d6'; g.lineWidth = 11; g.lineCap = 'round'; g.stroke(); g.globalAlpha = 1; }
-    if (S.dest) { const w = trip(S.dest); for (let i = 1; i < w.length; i++) { const road = ROADS.find(r => r.includes(w[i]) && r.includes(w[i - 1])), fwd = road[0] === w[i - 1]; curve(g, road); g.lineCap = 'round'; g.strokeStyle = '#fff'; g.lineWidth = 15; g.stroke(); g.setLineDash([2, 17]); g.lineDashOffset = S.calm ? 0 : t * (fwd ? -26 : 26); g.strokeStyle = '#d8433f'; g.lineWidth = 10; g.stroke(); g.setLineDash([]); g.lineDashOffset = 0; } }
-    g.save(); g.translate(815, 582); otter(g, S.look, { s: .62, t, pose: 'wave' }); g.restore(); g.restore(); clouds(g, W, H * .5, t, .3);
+    if (k > .02) { // the sandbank and its wreck rise at low tide
+      g.globalAlpha = k; for (const [w, c] of [[40, 'rgba(255,255,255,.4)'], [28, '#e8c184'], [18, '#f8dfa6']]) { trail(g, WALKS['plaza-flats']); g.lineCap = 'round'; g.strokeStyle = c; g.lineWidth = w; g.stroke(); } for (const [a, b, c] of [[132, 50, 'rgba(255,255,255,.5)'], [120, 43, '#e8c184'], [108, 35, '#f8dfa6']]) ell(g, 860, 884, a, b, c); ell(g, 905, 896, 38, 11, '#8fdcd8'); ell(g, 800, 888, 24, 7, '#8fdcd8');
+      for (let i = 0; i < 6; i++) { const x = 826 + i * 14, h = 30 + Math.sin(i / 5 * Math.PI) * 16; g.beginPath(); g.moveTo(x - 9, 884); g.quadraticCurveTo(x - 15, 884 - h, x + 2, 880 - h); g.strokeStyle = '#8a5a52'; g.lineWidth = 4.5; g.stroke(); } line(g, [[812, 886], [906, 882]], '#6a3f45', 6); g.globalAlpha = 1;
+    }
+    g.drawImage(M.c, 0, 0, 1600, 1000);
+    g.save(); g.translate(655, 738 + Math.sin(t * 1.3) * 2); g.scale(.36, .36); ferry(g, t, 1, {}); g.restore();
+    if (S.dest) { const w = trip(S.dest); for (let i = 1; i < w.length; i++) { const fwd = WALKS[`${w[i - 1]}-${w[i]}`], pts = fwd || WALKS[`${w[i]}-${w[i - 1]}`]; if (!pts) continue; trail(g, pts); g.lineCap = 'round'; g.strokeStyle = '#fff'; g.lineWidth = 14; g.stroke(); g.setLineDash([2, 15]); g.lineDashOffset = S.calm ? 0 : t * (fwd ? -26 : 26); g.strokeStyle = '#d8433f'; g.lineWidth = 9; g.stroke(); g.setLineDash([]); g.lineDashOffset = 0; } }
+    for (const id of ORDER) { // the place you point at stands up a little
+      const s = SITES[id], [l, u, w, d] = s.box, [x, y] = s.at, [fx, fy] = s.foot, o = s.o = S.calm ? +(hot === id) : lerp(s.o || 0, +(hot === id), .2), b = 1 + (s.still ? 0 : .09 * o); g.save(); g.translate(fx, fy); g.scale(b, b); g.translate(-fx, -fy);
+      if (o > .05 && !s.still) { g.shadowColor = `rgba(255,255,255,${o})`; g.shadowBlur = 16 * z; } g.drawImage(s.spr, x - l, y - u, l + w, u + d); g.shadowColor = 'transparent'; s.live && model(g, s.at, g => s.live(g, t)); g.restore();
+    }
+    const [mx, my] = town(13.2, 14.6), up = S.calm ? 0 : Math.abs(Math.sin(t * 2.6)) * 9; g.save(); g.translate(mx, my); otter(g, S.look, { s: .46, t, pose: 'wave' }); g.translate(0, -62 - up); poly(g, [[-13, -12], [13, -12], [0, 6]], '#ffc73d', INK, 3); g.restore();
+    g.restore(); clouds(g, W, H * .5, t, .3);
   },
   game(t, now, dt) {
     if (now > S.poseEnd || S.path.length) S.pose = 'idle'; if (now > S.moodEnd) S.mood = null; let move = false;
@@ -185,6 +196,11 @@ const DRAW = {
       const k = (now - S.shot.at) / 650, { a, b } = S.shot, A = P(...a, .9), B = P(...b), c = [lerp(A[0], B[0], k), lerp(A[1], B[1], k) - Math.sin(k * Math.PI) * 90]; if (k > 1.7) S.shot = null;
       else ping.push({ d: k < 1 ? 999 : b[0] + b[1], live: g => { if (k < 1) { ell(g, lerp(A[0], B[0], k), lerp(A[1] + 34, B[1], k), 6, 3, SH); ball(g, ...c, 7, '#5cc6e8'); } else { const j = (k - 1) / .7; for (let i = 0; i < 9; i++) { const u = i * .7; ell(g, B[0] + Math.cos(u) * 30 * j, B[1] + Math.sin(u) * 13 * j - Math.sin(j * Math.PI) * 24, 4 * (1 - j), 5 * (1 - j), '#8fe0f5'); } g.beginPath(); g.ellipse(...B, 6 + 24 * j, 3 + 11 * j, 0, 0, TAU); g.strokeStyle = `rgba(255,255,255,${1 - j})`; g.lineWidth = 3; g.stroke(); } } });
     }
+    // little dust puffs behind the feet, and trees that fade when you walk behind them
+    S.dust = (S.dust || []).filter(d => now - d[2] < 500); if (move && !S.calm && now - (S.dustAt || 0) > 170) { S.dustAt = now; S.dust.push([...S.p, now]); }
+    for (const [x, y, at0] of S.dust) { const k = (now - at0) / 500; ping.push({ d: x + y - .1, live: g => at(g, x, y, 0, g => { for (const s of [-1, 1]) ell(g, s * (4 + k * 7), -2 - k * 6, 3 + k * 4, 2.4 + k * 3, `rgba(255,255,255,${.6 * (1 - k)})`); }) }); }
+    const pink = plaza.objs.find(o => o.bloom); if (pink && !S.calm) for (let i = 0; i < 5; i++) { const k = (t * .16 + i / 5) % 1; ping.push({ d: pink.d + .1, live: g => at(g, pink.x, pink.y, 0, g => ell(g, -30 + i * 15 + Math.sin(t * 1.6 + i * 2) * 10 - k * 26, -74 + k * 76, 3.4, 2.2, `rgba(255,214,226,${Math.min(1, 4 * (1 - k))})`)) }); }
+    for (const o of plaza.objs) if (o.sway) { const q = P(o.x, o.y), b = o.d > S.p[0] + S.p[1] && Math.abs(q[0] - c[0]) < 46 && q[1] - c[1] < 120; o.fade = S.calm ? +b : lerp(o.fade || 0, +b, .15); }
     const bub = $('#bubble'); if (now > S.bubEnd) bub.hidden = true; else { const q = P(...S.p); bub.style.left = clamp(X + q[0] * z, 110, W - 110) + 'px'; bub.style.top = Y + (q[1] - 76) * z + 'px'; }
     scene(plaza, X, Y, z, t, night, [actor(S.p, g => otter(g, S.look, { s: .62, t: move ? now / 1000 : t, pose: move ? 'walk' : S.pose, mood: S.mood, k: (now - S.poseAt) / 600, flip: S.flip, back: S.up && move })), ...ping]);
     boat(X + BOAT[0] * z, Y + BOAT[1] * z, .85 * z, t, { night }); for (let i = 0; i < 2; i++) gull(g, (i * 620 + t * 34) % (W + 200) - 100, H * (.1 + i * .07), t + i, 1.1);
