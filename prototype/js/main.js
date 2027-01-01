@@ -3,7 +3,8 @@ const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAl
 const S = { screen: 'menu', look: { ...HERO }, name: 'Pim', dusk: false, calm: matchMedia('(prefers-reduced-motion: reduce)').matches, tideOut: false, back: false, pose: 'idle', poseEnd: 0, poseAt: 0, mood: null, moodEnd: 0, bubEnd: 0, tab: 'fur', cardTab: 'body', load: 0, p: [11.2, 12.6], path: [], flip: false, up: false, goal: null, cam: null };
 const REDUCED = () => S.calm;
 const cv = $('#stage'), g = cv.getContext('2d'); let W, H, D;
-const plaza = makePlaza(), cabin = makeCabin();
+// the log in and loading pages keep the plaza as a little island at dusk
+const plaza = makePlaza(1), postcard = makePlaza(), cabin = makeCabin();
 
 const SPOTS = DOORS.map(([id, name, go]) => ({ id, name, go, hull: plaza.objs.find(o => o.id === id).hull }));
 
@@ -137,11 +138,11 @@ const DRAW = {
     const sm = W < 760, z = sm ? Math.max(.5, W / 1000) : Math.min(W / 1700, H / 1180), x = sm ? W / 2 : W * .655, y = sm ? H * .47 : H * .5 - 262 * z + Math.sin(t * .25) * 4; sea(g, W, H, t, SKY.dusk, 1); clouds(g, W, H, t, .75);
     const a = t * .06, bx = x + Math.cos(a) * 840 * z, by = y + 340 * z + Math.sin(a) * 430 * z; const sb = () => { g.save(); g.translate(bx, by); sailboat(g, t, '#ff8a7a', 1.1 * z); g.restore(); };
     if (Math.sin(a) < 0) sb();
-    boatNow = [x + BOAT[0] * z, y + BOAT[1] * z]; scene(plaza, x, y, z, t, SKY.dusk.night, [actor([11.2, 12.6], (g, t) => otter(g, S.look, { s: .62, t, pose: 'wave' }))]); boat(...boatNow, 1.15 * z, t, { night: 1 }); if (Math.sin(a) >= 0) sb();
+    boatNow = [x + BOAT[0] * z, y + BOAT[1] * z]; scene(postcard, x, y, z, t, SKY.dusk.night, [actor([11.2, 12.6], (g, t) => otter(g, S.look, { s: .62, t, pose: 'wave' }))]); boat(...boatNow, 1.15 * z, t, { night: 1 }); if (Math.sin(a) >= 0) sb();
     for (let i = 0; i < 4; i++) gull(g, (i * 260 + t * 26) % (W + 200) - 100, H * (.14 + i * .05) + Math.sin(t + i) * 10, t + i, .8);
   },
   loading(t, now, dt) {
-    S.load = Math.min(100, S.load + dt * 15 * (1 + .6 * Math.sin(now / 400))); const n = S.load | 0, z = Math.max(.6, Math.min(W / 1400, H / 1020)); sea(g, W, H, t, SKY.dusk, 1); clouds(g, W, H, t, .7); scene(plaza, W * (W < 760 ? .5 : .56), W < 760 ? H * .42 : 365 * z, z, t, SKY.dusk.night, [actor([11.2, 12.6], (g, t) => otter(g, S.look, { s: .62, t }))]);
+    S.load = Math.min(100, S.load + dt * 15 * (1 + .6 * Math.sin(now / 400))); const n = S.load | 0, z = Math.max(.6, Math.min(W / 1400, H / 1020)); sea(g, W, H, t, SKY.dusk, 1); clouds(g, W, H, t, .7); scene(postcard, W * (W < 760 ? .5 : .56), W < 760 ? H * .42 : 365 * z, z, t, SKY.dusk.night, [actor([11.2, 12.6], (g, t) => otter(g, S.look, { s: .62, t }))]);
     const TIPS = ['Click your character to open your card and change clothes.', 'Doors and gates open when you point at them.', 'Use the emotes button to show how you feel.', 'Every gate out of the plaza leads somewhere.'], k = Math.floor(n / 26) % 4; if (k !== S.tip) { S.tip = k; $('#tip').textContent = TIPS[k]; }
     const top = H * .79, x0 = W * .1, x1 = W * .9, bx = lerp(x0, x1, n / 100), wy = (x, i) => top + i * 20 + Math.sin(x * .012 + t * (1.2 - i * .3) + i * 2) * 8;
     const wave = (i, c) => { g.beginPath(); g.moveTo(0, H); for (let x = 0; x <= W + 20; x += 20) g.lineTo(x, wy(x, i)); g.lineTo(W, H); g.closePath(); g.fillStyle = c; g.fill(); };

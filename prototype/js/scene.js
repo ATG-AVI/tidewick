@@ -28,7 +28,7 @@ class Scene {
   }
   render(g, t, actors = []) {
     const put = s => g.drawImage(s.c, s.x, s.y, s.w, s.h), E = this.env;
-    for (const p of this.outlines || []) foam(g, p, t); put(this.base);
+    this.under && this.under(g, t); for (const p of this.outlines || []) foam(g, p, t); put(this.base);
     const all = actors.length ? [...this.objs, ...actors].sort((a, b) => a.d - b.d) : this.objs;
     for (const o of all) {
       g.globalAlpha = 1 - .6 * (o.fade || 0);
@@ -67,6 +67,32 @@ function neck(g, n) {
 function plazaGround(g) {
   const pts = PLAZA.pts; NECKS.filter(n => !n.front).forEach(n => neck(g, n)); island(g, pts); NECKS.filter(n => n.front).forEach(n => neck(g, n)); paving(g); pier(g);
 }
+// In the game the plaza sits inland, as it does on the world map. The one piece of water is the harbour where the boat waits.
+const SHORE = [[-800, 3000], [-800, 900], [-800, 730], [-800, 560], [-786, 420], [-745, 338], [-680, 302], [-595, 299], [-531, 332], [-435, 379], [-365, 415], [-275, 458], [-179, 503], [-112, 545], [-88, 610], [-80, 700], [-80, 900], [-80, 3000]];
+const COUNTRY = [ // the ground each gate leads to, and its road out of the picture
+  { pts: blob(-13, 13, 13.4, 7, 31, .04, 2.2, 240), top: '#6fb877', rim: '#7ec27a', path: [-45, 13.5, 46, 1.8], stone: ['#c9a27c', '#bd946f'] },
+  { pts: blob(14, -11, 9, 10.2, 32, .04, 2.2, 240), top: '#b9dcd6', rim: '#a3d5b4', path: [15.3, -45, 1.8, 46], stone: ['#d9d0f0', '#c6bbe6'] },
+  { pts: blob(32, 7.6, 13, 7.8, 33, .04, 2.1, 240), top: '#f8dfa6', rim: '#ecd08f', path: [17, 5.1, 46, 1.8], stone: ['#fff1cd', '#f1cf97'] },
+];
+const MEADOW = '#86ca76', landPath = (g, dy = 0) => { g.beginPath(); smooth(SHORE, 0).forEach((p, i) => i ? g.lineTo(p[0], p[1] + dy) : g.moveTo(p[0], p[1] + dy)); for (const p of [[4000, 3000], [4000, -4000], [-4000, -4000], [-4000, 3000]]) g.lineTo(...p); g.closePath(); };
+function harbour(g, t) { // drawn every frame under the painted ground: ripples, then land that reaches past any screen
+  for (let i = 0; i < 3; i++) { const k = (t * .12 + i / 3) % 1; g.beginPath(); smooth(SHORE, 0).forEach(([x, y], j) => { const e = 1 - k * .16 - .01 * Math.sin(j * .7 + t), q = [-440 + (x + 440) * e, 660 + (y + 48 - 660) * e]; j ? g.lineTo(...q) : g.moveTo(...q); }); g.strokeStyle = `rgba(255,255,255,${.6 * (1 - k)})`; g.lineWidth = 5 * (1 - k) + 1; g.stroke(); }
+  landPath(g); g.fillStyle = MEADOW; g.fill();
+}
+function inlandGround(g) {
+  const R = rng(21), fill = (pts, c) => poly(g, pts.map(p => P(...p)), c), grow = (n, k) => { const c = n.reduce((s, p) => [s[0] + p[0] / n.length, s[1] + p[1] / n.length], [0, 0]); return n.map(p => [lerp(c[0], p[0], k), lerp(c[1], p[1], k)]); };
+  for (let i = 48; i >= 0; i -= 2) { landPath(g, i); g.fillStyle = i > 16 ? mix('#a58ab4', '#75609a', (i - 16) / 32) : i > 7 ? '#f1cf97' : i ? '#63b766' : MEADOW; g.fill(); }
+  g.save(); landPath(g); g.clip();
+  for (const [x, y, w, h] of [[-60, -150, 330, 90], [330, -120, 260, 80], [-330, -60, 220, 70], [140, 500, 260, 60]]) { ell(g, x, y + 9, w, h, '#78bf6c'); ell(g, x - 10, y - 4, w * .96, h * .92, '#93d481'); } // soft hills
+  for (const n of COUNTRY) { fill(grow(n.pts, 1.06), n.rim); fill(n.pts, n.top); }
+  for (let i = 0; i < 900; i++) { const x = -1150 + R() * 2300, y = -240 + R() * 830; line(g, [[x, y], [x + 2, y - 5]], R() > .5 ? 'rgba(255,255,255,.28)' : 'rgba(60,140,90,.28)', 1.6); }
+  for (const n of COUNTRY) { const [x, y, w, d] = n.path; flat(g, 0, 0, 0, g => { rr(g, x, y, w, d, .6, n.stone[1]); for (let i = 0; i < 380; i++) ell(g, x + .2 + R() * (w - .4), y + .2 + R() * (d - .4), .16 + R() * .14, .12 + R() * .1, n.stone[0]); }); }
+  fill(grow(PLAZA.pts, 1.015), '#78bf6c'); fill(PLAZA.pts, '#8fd07b'); paving(g); g.restore();
+  // far trees stand behind everything, so they are painted with the ground
+  const far = []; for (let i = 0; i < 1500 && far.length < 60; i++) { const X = -1130 + R() * 2260, Y = -235 + R() * 420, x = (X / U + Y / V) / 2, y = (Y / V - X / U) / 2; if (x > -1.2 && y > -1.2 || y > 11.6 && y < 17 && x < 1 || x > 13.6 && x < 19 && y < 1 || x > 17 && y > 3 || Y > -95 && Math.abs(X) < 420 && R() > .12 || far.some(f => Math.hypot(f[0] - X, (f[1] - Y) * 1.7) < 74)) continue; far.push([X, Y, x, y, R()]); }
+  for (const [, , x, y, r] of far.sort((a, b) => a[1] - b[1])) { const on = i => inside(COUNTRY[i].pts, x, y), o = on(0) ? pine(x, y, .95 + r * .4) : on(1) ? r > .5 ? crystal(x, y, 1, r > .75 ? '#b07be0' : '#3fb6c8') : tree(x, y, .8, '#4fb9b0') : on(2) ? palm(x, y, 1) : r > .88 ? tree(x, y, .95, '#f29ab2', { bloom: '#ffe3ea' }) : r > .78 ? tree(x, y, 1, '#f2b04f') : r > .7 ? bush(x, y, 1.1, '#4f9f57', '#fff') : tree(x, y, .9 + r * .4, r > .35 ? '#58ad5b' : '#4fa563'); o.shadow && o.shadow(g); o.draw(g, { night: 0 }); }
+  pier(g);
+}
 // The square and its paths. The world map uses this too, so the two always match.
 function paving(g) {
   const top = PLAZA.pts.map(p => P(...p)); g.save(); g.beginPath(); top.forEach((p, i) => i ? g.lineTo(...p) : g.moveTo(...p)); g.closePath(); g.clip();
@@ -85,7 +111,7 @@ function pier(g) {
   for (const [x, y] of [[5.1, 19.8], [7.1, 19.8], [5.1, 22], [7.1, 22]]) cyl(g, x, y, -1.5, .14, 1.9, '#8a5a52', { top: '#d9a97c' });
   box(g, 5, 18.3, -.16, 2.2, 4, .16, '#b87a52'); flat(g, 5, 18.3, 0, g => { for (let i = 0; i < 13; i++) rr(g, .02, i * .308 + .02, 2.16, .27, .03, ['#dfa570', '#d5965f', '#e6b27f'][i % 3]); });
 }
-function makePlaza() {
+function makePlaza(inland) {
   PLAZA.pts = blob(9, 9, 9.6, 9.6, 11, .012, 5, 96);
   const o = [
     big(greatLamp, 2.5, 2.5, .66, 'lamp'), big(cafe, .5, 5, 1.35, 'grind'), big(boutique, 4.9, .5, 1.25, 'style'), big(arcade, 9.3, .5, 1.15, 'pixel'),
@@ -97,6 +123,7 @@ function makePlaza() {
   ];
   // a + b stops short of the front corner, which the game bar covers
   const walk = []; for (let y = 0; y < 42; y++) for (let x = 0; x < 42; x++) { const a = (x + .5) / 2, b = (y + .5) / 2; walk[y * 42 + x] = a > .9 && b > .9 && a < 17.3 && b < 17.3 && a + b < 27.5 && !o.some(q => q.block && a > q.block[0] - .2 && b > q.block[1] - .2 && a < q.block[0] + q.block[2] + .2 && b < q.block[1] + q.block[3] + .2); }
+  if (inland) return new Scene({ objs: o, under: harbour, ground: inlandGround, bounds: [-1150, -240, 2300, 830], walk });
   return new Scene({ objs: o, outlines: [PLAZA.pts, ...NECKS.map(n => n.pts)], ground: plazaGround, bounds: [-900, -40, 1900, 980], walk });
 }
 // Mock movement for the review only. shortcut: breadth-first on a 42x42 grid, replace with the real navigation system after approval.

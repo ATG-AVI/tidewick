@@ -20,7 +20,7 @@ The Great Lamp in Everhaven once had a partner lamp in each region. They went da
 
 ## How places connect
 
-The island is one piece of land and every place is reached on foot. Everhaven Plaza is the hub. Its ground carries on past the square in three directions, already wearing the colours of the region it leads to, and a fourth way out crosses the pier.
+The island is one piece of land and every place is reached on foot. Everhaven Plaza is the hub. Its ground carries on past the square in three directions, already wearing the colours of the region it leads to, and a fourth way out crosses the pier. The plaza is inland, with meadow and trees all round. The only water in it is the small harbour where the boat waits.
 
 | Way out of the plaza | First place | Then on to |
 |---|---|---|
