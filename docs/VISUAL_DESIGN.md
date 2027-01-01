@@ -12,7 +12,7 @@ Rules that hold in every location:
 - **Light:** from the upper left. Tops are lightest, left faces medium, right faces darkest.
 - **Shadows:** violet, never grey or black, and always cast to the right.
 - **Highlights:** warm lamplight, never pure white.
-- **Scale:** a wickling is about 2 units tall including the wick and 1.5 without, a door about 1.8, a lamp post about 2, a shop wall 3 to 4.
+- **Scale:** an otter is about 1.6 units tall, plus hair or hat, a door about 1.8, a lamp post about 2, a shop wall 3 to 4.
 - **One oversized object per building** says what it is: a cup, a joystick, a button.
 
 ## Colour
@@ -39,11 +39,14 @@ Both use the SIL Open Font License and ship with the project. Sentence case thro
 
 ## Characters
 
-Wicklings have a large rounded head, short body, fin ears, a small tail and a wick of hair that glows. The head is a little over half the height, so expressions read from a distance. The face is turned slightly to one side to match the camera.
+Otters with one solid body shape, a pale muzzle and belly, round ears, a thick tail and proper arms. The face takes up most of the head and is turned slightly to one side to match the camera.
 
-The silhouette is the identity: fins at the sides, flame on top. Clothes and hats must never hide both. Every hat has a hole for the wick.
+- **Built for emotes.** Eyes, brows and mouth change for each of the eight faces. Arms are long enough to wave, cheer, dance and throw.
+- **Built for clothes.** Every item has one slot (head, face, neck, body, hand) and is drawn on the same body, so any mix fits.
+- The silhouette is the identity: two round ears and a tail. Hats may cover the ears, and nothing covers the tail.
+- Neighbours are otters too, told apart by fur, hair and outfit.
 
-Neighbours are wicklings too, told apart by wick shape, hat and colour. Pets follow the same rules: one clear shape and one source of light. The glowsnail's shell is a lantern.
+Pets keep to one clear shape and one source of light. The glowsnail's shell is a lantern.
 
 ## Environments
 
@@ -51,23 +54,28 @@ Neighbours are wicklings too, told apart by wick shape, hat and colour. Pets fol
 - Walkable ground is lighter and flatter than things that block the way.
 - Tall things go at the back and low things at the front, so the player is rarely hidden. In the real game, trees in front of the player should fade.
 - Interiors show two back walls and no front walls. The ferry cabin in the character creator is the sample interior.
-- Each island has the same edge: turf, a sand line, then violet rock.
+- Land always has the same edge: turf, a sand line, then violet rock.
 
 ## Interface
 
-The interface is harbour signage, not a web page. Panels are enamel signs with a thick rim, rivets and one painted stripe. Buttons are chunky like buoys and press down. Log in is a ferry ticket. The tool belt is wood. The quest tracker is a pinned note.
+The interface is harbour signage, not a web page. Panels are enamel signs with a thick rim, rivets and one painted stripe. Buttons are chunky like buoys and press down. Log in is a ferry ticket.
+
+- **Game bar:** one bar along the bottom holds everything you do often: map, emotes, actions, throw, say something, and your card.
+- **Top of the screen:** quest on the left, place name in the middle, coins and settings on the right.
+- **Player card:** your otter in a scene on the left, everything you own on the right.
+- **Map:** the whole island in one picture, with a landmark for each place and the paths drawn between them.
 
 - Lamp yellow means "you can do this" and is used for little else.
 - Location markers are small until you are close, hover, or focus them.
 - Touch targets are at least 44 px. Focus rings are thick and visible on any background.
-- Every state is also said in words: the tide, a locked door, a finished quest step.
+- Every state is also said in words: a path that is coming soon, a stamp not yet earned, the way to a place.
 
 States the real game must cover: loading (the sailing screen), empty ("Nothing in here yet. Things wash up after each tide."), error ("The save did not work. Your last save is still safe. Try again."), offline (the single-player game keeps working).
 
 ## Animation
 
 - Movement comes from the sea and wind: water, bunting, foliage, gulls, steam.
-- Characters breathe and blink when still. Walking has a small bounce.
+- Characters breathe and blink when still. Walking has a small waddle.
 - Interface motion only answers an action.
 - "Reduce motion" stops ambient movement. The system setting is respected by default.
 

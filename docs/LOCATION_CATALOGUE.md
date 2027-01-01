@@ -17,13 +17,13 @@ Status: Design in review
 | Environment | Round mosaic with a compass star, the Tide Clock fountain, market stalls, pier, blossom trees. |
 | Buildings and interiors | The Great Lamp (climbable), ferry office, and doors to the café, arcade and tailor. |
 | NPCs | Marrow the harbour keeper, Odd Brindle the fruit seller, Juno who counts things, and Tansy from the café. |
-| Interactive objects | Tide Clock, notice board, signpost, stalls, benches, ferry bell. |
+| Interactive objects | Tide Clock, notice board, path signs, stalls, benches, ferry bell. |
 | Mini-games | Crate Stack: load the ferry before it leaves. |
 | Quests | The clock runs slow; three daily notices. |
 | Collectibles | Left boots, lost-property tags, postcards. |
 | Rewards | Coins, the First Footprint badge, a harbour cap. |
 | Secrets | A door in the lighthouse base that only appears when the basin is low. |
-| Connections | All regions by ferry or sand path. |
+| Connections | West to Whispering Woods, north to Starport 9, east to Coral Cove, south over the bridge to My Little Home. Doors to the café, arcade and tailor. |
 | Technical complexity | Medium. First use of movement, dialogue, depth sorting and the tide. |
 
 ### The Daily Grind
@@ -39,9 +39,9 @@ Status: Coming soon
 | NPCs | Tansy the cook, a regular who never orders. |
 | Interactive objects | Coffee machine, pastry case, record player, recipe book. |
 | Mini-games | Morning Rush: make drinks in order, by rhythm and memory. |
-| Quests | Find Tansy's lost recipe pages across the isles. |
+| Quests | Find Tansy's lost recipe pages across the island. |
 | Collectibles | Recipe cards, cups, stickers. |
-| Rewards | Snacks with cosmetic effects, such as a steaming wick. |
+| Rewards | Snacks with cosmetic effects, such as steaming ears. |
 | Secrets | The pantry cellar has a tide mark and a rowing boat. |
 | Connections | Everhaven Plaza; cellar leads to Lowtide Flats at low tide. |
 | Technical complexity | Medium. First interior and first mini-game. |
@@ -105,7 +105,7 @@ Status: Coming soon
 | Collectibles | Shells, sea glass, buried toys. |
 | Rewards | Beach outfits, sand furniture. |
 | Secrets | Digging sites move with every tide. |
-| Connections | Bluewater Aquarium, Heartlands. |
+| Connections | East path from Everhaven Plaza, then on to Bluewater Aquarium. |
 | Technical complexity | Medium. Digging and tide-driven ground. |
 
 ### Bluewater Aquarium
@@ -124,7 +124,7 @@ Status: Coming soon
 | Quests | Name the fish nobody can identify. |
 | Collectibles | Fish sketches, scales, old diving gear. |
 | Rewards | Home aquarium pieces. |
-| Secrets | One fish follows your wick through every tank. |
+| Secrets | One fish follows your glowsnail through every tank. |
 | Connections | Coral Cove, Pirate's Landing by tunnel. |
 | Technical complexity | Medium. Water effects and a fishing system. |
 
@@ -145,7 +145,7 @@ Status: Coming soon
 | Collectibles | Map pieces, flags, coins from nowhere. |
 | Rewards | Pirate clothing, ship furniture. |
 | Secrets | The hold is larger inside at low tide. |
-| Connections | Bluewater Aquarium, Heartlands by sand path. |
+| Connections | Bluewater Aquarium, Wonderworld Carnival. |
 | Technical complexity | High. Several decks with height. |
 
 ## Wildlands
@@ -167,7 +167,7 @@ Status: Coming soon
 | Collectibles | Leaves, creature sightings, seeds. |
 | Rewards | Forest clothing, a lantern upgrade. |
 | Secrets | Paths rearrange when off screen. |
-| Connections | Heartlands by ferry or sand path, Frostpeak by chairlift, Hollow Manor by moor road. |
+| Connections | West path from Everhaven Plaza, then on to Frostpeak Village. |
 | Technical complexity | Medium. Reuses core systems with a changing layout. |
 
 ### Frostpeak Village
@@ -187,7 +187,7 @@ Status: Coming soon
 | Collectibles | Snow globes, medals, patches. |
 | Rewards | Winter clothing, sled designs. |
 | Secrets | A cave behind the lake's frozen waterfall. |
-| Connections | Whispering Woods, Heartlands. |
+| Connections | Whispering Woods, Hollow Manor. |
 | Technical complexity | High. Racing needs its own camera and physics. |
 
 ### Hollow Manor
@@ -207,10 +207,10 @@ Status: Coming soon
 | Collectibles | Keys, diary pages, portraits. |
 | Rewards | Gothic furniture, a ghost outfit. |
 | Secrets | One room exists only at a certain time of day. |
-| Connections | Whispering Woods. |
+| Connections | Frostpeak Village. |
 | Technical complexity | High. Many linked rooms and puzzle states. |
 
-## Discovery District
+## Discovery Hills
 
 ### Starport 9
 
@@ -229,7 +229,7 @@ Status: Coming soon
 | Collectibles | Star charts, meteorites, mission patches. |
 | Rewards | Star suits, floating furniture. |
 | Secrets | A radio that answers with your own earlier words. |
-| Connections | The Inventor's Lab, Wonderworld Carnival, Heartlands. |
+| Connections | North path from Everhaven Plaza, then on to The Inventor's Lab. |
 | Technical complexity | High. A second movement mode for low gravity. |
 
 ### The Inventor's Lab
@@ -269,10 +269,10 @@ Status: Coming soon
 | Collectibles | Tickets, plush toys, posters. |
 | Rewards | Prizes, carnival clothing. |
 | Secrets | From the top of the wheel you can spot new secrets. |
-| Connections | The Inventor's Lab, Starport 9. |
+| Connections | The Inventor's Lab, Pirate's Landing. |
 | Technical complexity | High. Many animated rides; build one at a time. |
 
-## Homeward Isles
+## Homeward Islet
 
 ### My Little Home
 
@@ -291,7 +291,7 @@ Status: Coming soon
 | Collectibles | Furniture sets, wallpapers, garden seeds. |
 | Rewards | More rooms, garden space. |
 | Secrets | Things wash up on your own shore each tide. |
-| Connections | Heartlands, Pet Paradise. |
+| Connections | The bridge from Everhaven Plaza, then on to Pet Paradise. |
 | Technical complexity | High. Placement editor and saved layouts. |
 
 ### Pet Paradise
@@ -310,8 +310,8 @@ Status: Coming soon
 | Quests | Find the right home for a shy pet. |
 | Collectibles | Pet toys, shell paints. |
 | Rewards | Pets, pet clothing. |
-| Secrets | A rare pet appears only to a dim wick. |
-| Connections | My Little Home, Heartlands. |
+| Secrets | A rare pet appears only when your glowsnail is asleep. |
+| Connections | My Little Home. |
 | Technical complexity | Medium. Following behaviour and pet records. |
 
 ## Suggested extra
@@ -333,5 +333,5 @@ Status: Suggestion, needs approval
 | Collectibles | Rare shells, ship fittings. |
 | Rewards | Finds available nowhere else. |
 | Secrets | The wreck's nameplate links to the ninth barge. |
-| Connections | Every sand path at low tide. |
+| Connections | Everhaven Plaza, past the pier, at low tide. |
 | Technical complexity | Low. One outdoor scene that reuses the tide system. |
