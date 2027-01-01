@@ -52,6 +52,7 @@ Neighbours and pets are set aside for now. Pets keep to one clear shape and one 
 
 - Ground has large readable shapes first (mosaic, path, lawn), then small detail.
 - Walkable ground is lighter and flatter than things that block the way.
+- The place fills the screen and the character is small in it: about a tenth of the screen height, and shorter than a shop door. Buildings take the top half, open ground the bottom half.
 - Tall things go at the back and low things at the front, so the player is rarely hidden. In the real game, trees in front of the player should fade.
 - Interiors show two back walls and no front walls. The ferry cabin in the character creator is the sample interior.
 - Land always has the same edge: turf, a sand line, then violet rock.

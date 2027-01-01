@@ -1,6 +1,6 @@
 'use strict';
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
-const S = { screen: 'menu', look: { ...HERO }, name: 'Pim', dusk: false, calm: matchMedia('(prefers-reduced-motion: reduce)').matches, tideOut: false, back: false, pose: 'idle', poseEnd: 0, poseAt: 0, mood: null, moodEnd: 0, bubEnd: 0, tab: 'fur', cardTab: 'body', load: 0, p: [10, 11], path: [], flip: false, up: false, goal: null, cam: null };
+const S = { screen: 'menu', look: { ...HERO }, name: 'Pim', dusk: false, calm: matchMedia('(prefers-reduced-motion: reduce)').matches, tideOut: false, back: false, pose: 'idle', poseEnd: 0, poseAt: 0, mood: null, moodEnd: 0, bubEnd: 0, tab: 'fur', cardTab: 'body', load: 0, p: [11.2, 12.6], path: [], flip: false, up: false, goal: null, cam: null };
 const REDUCED = () => S.calm;
 const cv = $('#stage'), g = cv.getContext('2d'); let W, H, D;
 const plaza = makePlaza(), cabin = makeCabin();
@@ -109,7 +109,7 @@ function placeSpots({ x, y, z }) {
 }
 const walkTo = (p, goal = null) => { S.path = route(plaza.walk, S.p, p); S.goal = goal; S.used = null; $('#toast').hidden = true; if (!S.path.length) arrive(); };
 function arrive() { const s = S.goal; S.goal = null; if (!s) return; S.used = s.id; S.usedEnd = performance.now() + 2600; $('#toast').hidden = false; }
-$('#game').addEventListener('pointerdown', e => { if (!S.view || e.target.id !== 'game' && e.target.id !== 'spots') return; const c = S.view, x = (e.clientX - c.x) / c.z, y = (e.clientY - c.y) / c.z, a = x / U, b = y / V, p = [(a + b) / 2, (b - a) / 2], me = P(...S.p); closePops(); if (S.aim) return toss(p); if (Math.abs(x - me[0]) < 26 && y < me[1] && y > me[1] - 84) return panel('card'); S.ping = [...p, performance.now()]; walkTo(p); });
+$('#game').addEventListener('pointerdown', e => { if (!S.view || e.target.id !== 'game' && e.target.id !== 'spots') return; const c = S.view, x = (e.clientX - c.x) / c.z, y = (e.clientY - c.y) / c.z, a = x / U, b = y / V, p = [(a + b) / 2, (b - a) / 2], me = P(...S.p); closePops(); if (S.aim) return toss(p); if (Math.abs(x - me[0]) < 20 && y < me[1] && y > me[1] - 66) return panel('card'); S.ping = [...p, performance.now()]; walkTo(p); });
 
 // ---------- events ----------
 document.addEventListener('click', e => {
@@ -132,17 +132,17 @@ function resize() { D = Math.min(2, devicePixelRatio || 1); W = innerWidth; H = 
 const scene = (s, x, y, z, t, night, actors) => { s.env.night = night; s.env.tide = S.tideOut ? 0 : 1; s.bake(Math.min(z * D, 3)); g.save(); g.translate(x, y); g.scale(z, z); s.render(g, t, actors); g.restore(); };
 const actor = (p, fn) => ({ x: p[0], y: p[1], d: p[0] + p[1], live: (g, t) => at(g, p[0], p[1], 0, g => fn(g, t)) });
 const boat = (x, y, s, t, E, flip) => { g.save(); g.translate(x, y); if (flip) g.scale(-1, 1); ferry(g, t, s, E); g.restore(); };
-const BOAT = P(10.9, 22.4);
+const BOAT = P(10.6, 21.8);
 const DRAW = {
   menu(t, now) {
     const sm = W < 760, z = sm ? Math.max(.5, W / 1000) : Math.min(W / 1700, H / 1180), x = sm ? W / 2 : W * .655, y = sm ? H * .47 : H * .5 - 262 * z + Math.sin(t * .25) * 4; sea(g, W, H, t, SKY.dusk, 1); clouds(g, W, H, t, .75);
     const a = t * .06, bx = x + Math.cos(a) * 840 * z, by = y + 340 * z + Math.sin(a) * 430 * z; const sb = () => { g.save(); g.translate(bx, by); sailboat(g, t, '#ff8a7a', 1.1 * z); g.restore(); };
     if (Math.sin(a) < 0) sb();
-    boatNow = [x + BOAT[0] * z, y + BOAT[1] * z]; scene(plaza, x, y, z, t, SKY.dusk.night, [actor([10.5, 10.5], (g, t) => otter(g, S.look, { s: .8, t, pose: 'wave' }))]); boat(...boatNow, 1.15 * z, t, { night: 1 }); if (Math.sin(a) >= 0) sb();
+    boatNow = [x + BOAT[0] * z, y + BOAT[1] * z]; scene(plaza, x, y, z, t, SKY.dusk.night, [actor([11.2, 12.6], (g, t) => otter(g, S.look, { s: .62, t, pose: 'wave' }))]); boat(...boatNow, 1.15 * z, t, { night: 1 }); if (Math.sin(a) >= 0) sb();
     for (let i = 0; i < 4; i++) gull(g, (i * 260 + t * 26) % (W + 200) - 100, H * (.14 + i * .05) + Math.sin(t + i) * 10, t + i, .8);
   },
   loading(t, now, dt) {
-    S.load = Math.min(100, S.load + dt * 15 * (1 + .6 * Math.sin(now / 400))); const n = S.load | 0, z = Math.max(.6, Math.min(W / 1400, H / 1020)); sea(g, W, H, t, SKY.dusk, 1); clouds(g, W, H, t, .7); scene(plaza, W * (W < 760 ? .5 : .56), W < 760 ? H * .42 : 365 * z, z, t, SKY.dusk.night, [actor([10, 10], (g, t) => otter(g, S.look, { s: .8, t }))]);
+    S.load = Math.min(100, S.load + dt * 15 * (1 + .6 * Math.sin(now / 400))); const n = S.load | 0, z = Math.max(.6, Math.min(W / 1400, H / 1020)); sea(g, W, H, t, SKY.dusk, 1); clouds(g, W, H, t, .7); scene(plaza, W * (W < 760 ? .5 : .56), W < 760 ? H * .42 : 365 * z, z, t, SKY.dusk.night, [actor([11.2, 12.6], (g, t) => otter(g, S.look, { s: .62, t }))]);
     const TIPS = ['Click your character to open your card and change clothes.', 'Doors and gates open when you point at them.', 'Use the emotes button to show how you feel.', 'Every gate out of the plaza leads somewhere.'], k = Math.floor(n / 26) % 4; if (k !== S.tip) { S.tip = k; $('#tip').textContent = TIPS[k]; }
     const top = H * .79, x0 = W * .1, x1 = W * .9, bx = lerp(x0, x1, n / 100), wy = (x, i) => top + i * 20 + Math.sin(x * .012 + t * (1.2 - i * .3) + i * 2) * 8;
     const wave = (i, c) => { g.beginPath(); g.moveTo(0, H); for (let x = 0; x <= W + 20; x += 20) g.lineTo(x, wy(x, i)); g.lineTo(W, H); g.closePath(); g.fillStyle = c; g.fill(); };
@@ -174,8 +174,8 @@ const DRAW = {
     if (now > S.poseEnd || S.path.length) S.pose = 'idle'; if (now > S.moodEnd) S.mood = null; let move = false;
     if (S.path.length) { let d = dt * 4; while (d > 0 && S.path.length) { const n = S.path[0], x = n[0] - S.p[0], y = n[1] - S.p[1], l = Math.hypot(x, y); S.flip = x - y < -.02 ? true : x - y > .02 ? false : S.flip; S.up = x + y < -.05; if (l <= d) { S.p = n; S.path.shift(); d -= l; } else { S.p = [S.p[0] + x / l * d, S.p[1] + y / l * d]; d = 0; } } move = true; if (!S.path.length) { S.up = false; arrive(); } }
     // One fixed view of the whole square. Only screens too narrow for it follow the player.
-    const z = Math.max(Math.min(W / 1190, H / 840), H / 900), c = P(...S.p), side = Math.max(0, 600 - W / 2 / z), tx = clamp(c[0], -side, side); S.cam = S.cam != null && !S.calm ? lerp(S.cam, tx, 1 - .03 ** dt) : tx;
-    const X = W / 2 - S.cam * z, Y = H / 2 - 175 * z, night = S.dusk ? SKY.dusk.night : 0; S.view = { x: X, y: Y, z }; sea(g, W, H, t, S.dusk ? SKY.dusk : SKY.day);
+    const sm = W < 760, z = Math.max(Math.min(W / 1120, H / 700), H / (sm ? 800 : 750)), c = P(...S.p), side = Math.max(0, 560 - W / 2 / z), tx = clamp(c[0], -side, side); S.cam = S.cam != null && !S.calm ? lerp(S.cam, tx, 1 - .03 ** dt) : tx;
+    const X = W / 2 - S.cam * z, Y = H / 2 - (sm ? 200 : 160) * z, night = S.dusk ? SKY.dusk.night : 0; S.view = { x: X, y: Y, z }; sea(g, W, H, t, S.dusk ? SKY.dusk : SKY.day);
     placeSpots(S.view); if (S.used && now > S.usedEnd) { S.used = null; $('#toast').hidden = true; }
     let hot = null; for (const s of SPOTS) { const e = spotEl[s.id], f = e.matches(':focus-visible'), on = !S.aim && e.matches(':hover') || f || S.goal === s || S.used === s.id; if (on) hot = s.id; if (f) S.ring = s; else if (S.ring === s) S.ring = null; OPEN[s.id] = S.calm ? +on : lerp(OPEN[s.id] || 0, +on, 1 - .0009 ** dt); }
     if (hot !== S.hot) { S.hot = hot; if (hot) Sound.blip(7); }
@@ -185,11 +185,11 @@ const DRAW = {
       const k = (now - S.shot.at) / 650, { a, b } = S.shot, A = P(...a, .9), B = P(...b), c = [lerp(A[0], B[0], k), lerp(A[1], B[1], k) - Math.sin(k * Math.PI) * 90]; if (k > 1.7) S.shot = null;
       else ping.push({ d: k < 1 ? 999 : b[0] + b[1], live: g => { if (k < 1) { ell(g, lerp(A[0], B[0], k), lerp(A[1] + 34, B[1], k), 6, 3, SH); ball(g, ...c, 7, '#5cc6e8'); } else { const j = (k - 1) / .7; for (let i = 0; i < 9; i++) { const u = i * .7; ell(g, B[0] + Math.cos(u) * 30 * j, B[1] + Math.sin(u) * 13 * j - Math.sin(j * Math.PI) * 24, 4 * (1 - j), 5 * (1 - j), '#8fe0f5'); } g.beginPath(); g.ellipse(...B, 6 + 24 * j, 3 + 11 * j, 0, 0, TAU); g.strokeStyle = `rgba(255,255,255,${1 - j})`; g.lineWidth = 3; g.stroke(); } } });
     }
-    const bub = $('#bubble'); if (now > S.bubEnd) bub.hidden = true; else { const q = P(...S.p); bub.style.left = clamp(X + q[0] * z, 110, W - 110) + 'px'; bub.style.top = Y + (q[1] - 98) * z + 'px'; }
-    scene(plaza, X, Y, z, t, night, [actor(S.p, g => otter(g, S.look, { s: .8, t: move ? now / 1000 : t, pose: move ? 'walk' : S.pose, mood: S.mood, k: (now - S.poseAt) / 600, flip: S.flip, back: S.up && move })), ...ping]);
-    boat(X + BOAT[0] * z, Y + BOAT[1] * z, z, t, { night }); for (let i = 0; i < 2; i++) gull(g, (i * 620 + t * 34) % (W + 200) - 100, H * (.1 + i * .07), t + i, 1.1);
+    const bub = $('#bubble'); if (now > S.bubEnd) bub.hidden = true; else { const q = P(...S.p); bub.style.left = clamp(X + q[0] * z, 110, W - 110) + 'px'; bub.style.top = Y + (q[1] - 76) * z + 'px'; }
+    scene(plaza, X, Y, z, t, night, [actor(S.p, g => otter(g, S.look, { s: .62, t: move ? now / 1000 : t, pose: move ? 'walk' : S.pose, mood: S.mood, k: (now - S.poseAt) / 600, flip: S.flip, back: S.up && move })), ...ping]);
+    boat(X + BOAT[0] * z, Y + BOAT[1] * z, .85 * z, t, { night }); for (let i = 0; i < 2; i++) gull(g, (i * 620 + t * 34) % (W + 200) - 100, H * (.1 + i * .07), t + i, 1.1);
     if (S.ring) for (const [c, w] of [['#123047', 8], ['#fff', 4]]) { g.beginPath(); S.ring.px.forEach((p, i) => i ? g.lineTo(...p) : g.moveTo(...p)); g.closePath(); g.strokeStyle = c; g.lineWidth = w; g.lineJoin = 'round'; g.stroke(); }
-    if (S.used) { const s = SPOTS.find(s => s.id === S.used), b = $('#toast').style, xs = s.px.map(p => p[0]), ys = s.px.map(p => p[1]); b.left = clamp((Math.min(...xs) + Math.max(...xs)) / 2, 90, W - 90) + 'px'; b.top = Math.max(90, Math.min(...ys) - 6) + 'px'; }
+    if (S.used) { const s = SPOTS.find(s => s.id === S.used), b = $('#toast').style, xs = s.px.map(p => p[0]), ys = s.px.map(p => p[1]); b.left = clamp((Math.min(...xs) + Math.max(...xs)) / 2, 90, W - 90) + 'px'; b.top = Math.max(112, Math.min(...ys) - 6) + 'px'; }
   },
 };
 let boatNow = [0, 0], last = 0, clock = 3;

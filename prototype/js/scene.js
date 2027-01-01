@@ -69,10 +69,10 @@ function plazaGround(g) {
   const stones = ['#f1e4d4', '#eadccf', '#f6ebdb'], edge = '#cdbcc4';
   const pave = (x, y, w, d) => flat(g, 0, 0, 0, g => { rr(g, x - .12, y - .12, w + .24, d + .24, .3, edge); const q = .9; for (let j = 0; j * q < d; j++) for (let i = -1; i * q * 1.5 < w; i++) { const a = Math.max(x, x + i * q * 1.5 + (j % 2) * q * .75), b = Math.min(x + w, x + (i + 1) * q * 1.5 + (j % 2) * q * .75), e = Math.min(y + d, y + (j + 1) * q); if (b - a > .1 && e - y - j * q > .1) rr(g, a + .025, y + j * q + .025, b - a - .05, e - y - j * q - .05, .1, stones[R() * 3 | 0]); } });
   pave(-.5, 13.5, 8, 1.8); pave(15.3, -.5, 1.8, 8); pave(12, 5.1, 6.6, 1.8); pave(5.2, 12, 1.8, 6.6); pave(4.9, 5, 3, 7); pave(5.2, 4.2, 9.4, 3);
-  flat(g, 10, 10, 0, g => { // the open square: three broad rings and a compass star
+  flat(g, 10, 10, 0, g => { // the open square: broad rings and a compass star, with the fountain on top
     ell(g, 0, 0, 6.3, 6.3, edge);
     for (let r = 0; r < 5; r++) { const a = 1.7 + r * .9, n = Math.round(a * 4.6); for (let i = 0; i < n; i++) { const s = i / n * TAU + r, e = s + TAU / n - .045 / a; g.beginPath(); g.arc(0, 0, a + .86, s, e); g.arc(0, 0, a, e, s, true); g.closePath(); g.fillStyle = r === 3 ? ['#8fd6d2', '#a5dfd9'][i % 2] : stones[R() * 3 | 0]; g.fill(); } }
-    ell(g, 0, 0, 1.64, 1.64, '#8fd6d2'); for (let i = 0; i < 8; i += 1) { g.save(); g.rotate(i * Math.PI / 4); const l = i % 2 ? .95 : 1.5; poly(g, [[.3, -.22], [l, 0], [.3, 0]], '#31708f'); poly(g, [[.3, .22], [l, 0], [.3, 0]], '#ffcf4a'); g.restore(); } ell(g, 0, 0, .34, .34, '#fff3dc');
+    ell(g, 0, 0, 1.64, 1.64, '#8fd6d2'); for (let i = 0; i < 8; i += 1) { g.save(); g.rotate(i * Math.PI / 4); const l = i % 2 ? 1.75 : 2.4; poly(g, [[.3, -.22], [l, 0], [.3, 0]], '#31708f'); poly(g, [[.3, .22], [l, 0], [.3, 0]], '#ffcf4a'); g.restore(); } ell(g, 0, 0, .34, .34, '#fff3dc');
   });
   g.restore();
   // pier
@@ -82,13 +82,15 @@ function plazaGround(g) {
 function makePlaza() {
   PLAZA.pts = blob(9, 9, 9.6, 9.6, 11, .012, 5, 96);
   const o = [
-    big(greatLamp, 2.5, 2.5, .8, 'lamp'), big(cafe, .5, 5, 1.35, 'grind'), big(boutique, 4.9, .5, 1.25, 'style'), big(arcade, 9.3, .5, 1.15, 'pixel'),
+    big(greatLamp, 2.5, 2.5, .66, 'lamp'), big(cafe, .5, 5, 1.35, 'grind'), big(boutique, 4.9, .5, 1.25, 'style'), big(arcade, 9.3, .5, 1.15, 'pixel'),
+    big(tideClock, 10, 10, .62),
     gate('woods', .2, 13.4, 'y', 2, -1, '#4fa585', '#a86b45'), gate('star', 15.2, .2, 'x', 2, -1, '#9a78cf', '#8f9bd0'), gate('cove', 17.9, 5, 'y', 2, 1, '#f2a65a', '#fff3dc'), gate('mine', 5, 17.9, 'x', 2.2, 1, '#e9675a', '#fff3dc'),
     tree(1.5, 11.9, .95), tree(17, 9.4, 1, '#4fa563'), tree(16.9, 13.6, 1.1, '#f29ab2', { bloom: '#ffe3ea' }), bush(3.3, 17.3, .9, '#4f9f57', '#fff'), bush(9.4, 17.6, .9, '#4f9f57', '#ffd25e'), bush(17.6, 11.6, .9, '#4f9f57', '#fff'),
     lamp(4.4, 12.7), lamp(8, 16.4), lamp(14.6, 7.6), lamp(16.4, 11.2),
     pine(-3, 12.9, 1), pine(-6, 13, 1.15), pine(-5, 16.2, 1), tree(14.9, -3, .8, '#4fb9b0'), crystal(17.7, -2.6, 1, '#b07be0'), crystal(14.7, -6, 1.1, '#3fb6c8'), palm(21.2, 4.4, .95), palm(24.6, 4.6, 1.1), palm(22.6, 7.8, .9),
   ];
-  const walk = []; for (let y = 0; y < 42; y++) for (let x = 0; x < 42; x++) { const a = (x + .5) / 2, b = (y + .5) / 2; walk[y * 42 + x] = a > .9 && b > .9 && a < 17.3 && b < 17.3 && !o.some(q => q.block && a > q.block[0] - .2 && b > q.block[1] - .2 && a < q.block[0] + q.block[2] + .2 && b < q.block[1] + q.block[3] + .2); }
+  // a + b stops short of the front corner, which the game bar covers
+  const walk = []; for (let y = 0; y < 42; y++) for (let x = 0; x < 42; x++) { const a = (x + .5) / 2, b = (y + .5) / 2; walk[y * 42 + x] = a > .9 && b > .9 && a < 17.3 && b < 17.3 && a + b < 26.5 && !o.some(q => q.block && a > q.block[0] - .2 && b > q.block[1] - .2 && a < q.block[0] + q.block[2] + .2 && b < q.block[1] + q.block[3] + .2); }
   return new Scene({ objs: o, outlines: [PLAZA.pts, ...NECKS.map(n => n.pts)], ground: plazaGround, bounds: [-900, -40, 1900, 980], walk });
 }
 // Mock movement for the review only. shortcut: breadth-first on a 42x42 grid, replace with the real navigation system after approval.

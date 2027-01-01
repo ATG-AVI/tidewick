@@ -14,7 +14,7 @@ Status: Design in review. The plaza is being kept plain for now: no neighbours, 
 |---|---|
 | Purpose | Main gathering place, hub and tutorial. |
 | Visual identity | Harbour square in coral, teal and lamp yellow under a striped lighthouse. |
-| Environment | One open paved circle with a compass star, seen whole on one screen. Big buildings along the back, a gate at each way out, a pier and a few trees. |
+| Environment | One open paved circle with a small fountain on a compass star in the middle. It fills the whole screen. Big buildings along the back, a gate at each way out, a pier and a few trees. |
 | Buildings and interiors | The lighthouse, and doors to the café, arcade and tailor. Each has a large object on its roof in place of a name: a cup, a joystick, a button. |
 | NPCs | Later: Marrow the harbour keeper, Odd Brindle the fruit seller, Juno who counts things, and Tansy from the café. |
 | Interactive objects | Doors open and roof objects move when pointed at. Four gates swing open. Later: Tide Clock. |

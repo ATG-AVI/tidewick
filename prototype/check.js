@@ -2,7 +2,7 @@
 const fs = require('fs'), vm = require('vm'), assert = require('assert');
 const src = ['art', 'character', 'props', 'scene', 'world'].map(f => fs.readFileSync(`${__dirname}/js/${f}.js`, 'utf8')).join('\n').replace(/'use strict';/g, '');
 const { PLACES, REGIONS, ROADS, HOW, ITEMS, SLOTS, HERO, trip, DOORS, makePlaza, route } = vm.runInNewContext(src + '\n;({ PLACES, REGIONS, ROADS, HOW, ITEMS, SLOTS, HERO, trip, DOORS, makePlaza, route })', { Math });
-const plaza = makePlaza(), walk = plaza.walk, start = [10, 11];
+const plaza = makePlaza(), walk = plaza.walk, start = [11.2, 12.6];
 for (const [id, name, go] of DOORS) { const e = route(walk, start, go).at(-1); assert(e && Math.hypot(e[0] - go[0], e[1] - go[1]) < .5, `player can reach ${name}`); assert(plaza.objs.find(o => o.id === id)?.hull, `${name} can be hovered`); }
 assert(PLACES.filter(p => p.sample).length === 1 && PLACES.every(p => !p.region || REGIONS[p.region]), 'one sample place, valid regions');
 assert(ROADS.flatMap(r => r.slice(0, 2)).every(id => PLACES.some(p => p.id === id)), 'roads join real places');

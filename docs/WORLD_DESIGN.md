@@ -43,7 +43,7 @@ How it works in play:
 ## The tide
 
 - Proposed cycle: 24 minutes, with 14 high, 6 low and 2 for each turn.
-- The plaza needs a tide clock. The fountain that did this job is out of the plaza for now. Its water level shows the state at a glance.
+- The small plaza fountain is the tide clock. Its water level shows the state at a glance.
 - Nobody gets stranded. When water returns, a neighbour rows the player back.
 - A setting holds the tide at low for players who need more time.
 

@@ -52,7 +52,7 @@ const hullBox = (x, y, w, d, h, r) => [[x, y + d, 0], [x + w, y + d, 0], [x + w,
 // Draws an object made at the origin larger or smaller, standing at x, y.
 function big(fn, x, y, k, id) {
   const o = fn(0, 0), p = P(x, y), m = f => f && ((g, ...a) => { g.save(); g.translate(p[0], p[1]); g.scale(k, k); f(g, ...a); g.restore(); }), q = ([a, b, z, ...rest]) => [x + a * k, y + b * k, z * k, ...rest];
-  return { ...o, id, x: x + o.x * k, y: y + o.y * k, d: x + y + o.d * k, r: o.r * k, h: o.h * k, below: o.below * k, draw: m(o.draw), live: m(o.live), shadow: m(o.shadow), block: [x + o.block[0] * k, y + o.block[1] * k, o.block[2] * k, o.block[3] * k], hull: o.hull.map(q), lights: o.lights?.map(l => { const n = q(l); n[3] *= k; return n; }), beam: o.beam && q(o.beam) };
+  return { ...o, id, x: x + o.x * k, y: y + o.y * k, d: x + y + o.d * k, r: o.r * k, h: o.h * k, below: o.below * k, draw: m(o.draw), live: m(o.live), shadow: m(o.shadow), block: [x + o.block[0] * k, y + o.block[1] * k, o.block[2] * k, o.block[3] * k], hull: o.hull?.map(q), lights: o.lights?.map(l => { const n = q(l); n[3] *= k; return n; }), beam: o.beam && q(o.beam) };
 }
 // A door swung outwards by k, with warm light behind it
 function swing(g, u, v, w, h, c, k) {
