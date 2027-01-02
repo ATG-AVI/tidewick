@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tidewick design prototype</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<svg width="0" height="0" aria-hidden="true" style="position:absolute">
+  <defs>
+    <symbol id="i-send" viewBox="0 0 32 32"><path d="M4 5l25 11L4 27l4-11z" fill="#ffc73d" stroke="#fff" stroke-width="2.500" stroke-linejoin="round"/></symbol>
+    <symbol id="i-throw" viewBox="0 0 32 32"><path d="M19 6q11 7 6 16-5 8-14 4T6 14q4-9 13-8z" fill="#3fa9d8"/><path d="M19 6l2-4 4 3z" fill="#2b7fb0"/><path d="M10 15q1-5 6-5" fill="none" stroke="#fff" stroke-width="2.800" stroke-linecap="round"/></symbol>
+    <symbol id="i-act" viewBox="0 0 32 32"><circle cx="16" cy="7" r="5" fill="#ffb62e"/><path d="M16 13v8M16 15L6 9M16 15l10-6M16 21l-6 8M16 21l7 7" fill="none" stroke="#ffb62e" stroke-width="4.500" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-map" viewBox="0 0 32 32"><path d="M3 8l8-3 10 3 8-3v19l-8 3-10-3-8 3z" fill="#7ed6d8"/><path d="M11 5l10 3v19l-10-3z" fill="#4fb9c4"/><path d="M6 15q4-4 7 0t3 5-6 1-4-6z" fill="#8fd07b"/><path d="M15 12q6 1 9 6" fill="none" stroke="#fff" stroke-width="2" stroke-dasharray="2.5 2.5"/><path d="M22 17l5 5m0-5l-5 5" stroke="#e9574f" stroke-width="3" stroke-linecap="round"/></symbol>
+    <symbol id="i-smile" viewBox="0 0 32 32"><circle cx="16" cy="16" r="13" fill="#ffcf4a"/><ellipse cx="11.500" cy="13" rx="1.900" ry="2.900" fill="#123047"/><ellipse cx="20.500" cy="13" rx="1.900" ry="2.900" fill="#123047"/><path d="M9 18h14q-1 7-7 7t-7-7z" fill="#8c2f4b"/></symbol>
+    <symbol id="i-gear" viewBox="0 0 32 32"><path d="M13 2h6l1 4 3 1 4-2 3 5-3 3v4l3 3-3 5-4-2-3 2-1 4h-6l-1-4-3-2-4 2-3-5 3-3v-4L2 10l3-5 4 2 3-1z" fill="#5f7aa6"/><circle cx="16" cy="15.500" r="5" fill="#ecf8f5"/></symbol>
+    <symbol id="i-note" viewBox="0 0 32 32"><path d="M12 24V7l14-3v17" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/><ellipse cx="8.500" cy="24" rx="5" ry="4" fill="currentColor"/><ellipse cx="22.500" cy="21" rx="5" ry="4" fill="currentColor"/></symbol>
+    <symbol id="i-sound" viewBox="0 0 32 32"><path d="M4 12h6l8-7v22l-8-7H4z" fill="currentColor"/><path class="on" d="M22 11q4 5 0 10M25.500 7q7 9 0 18" fill="none" stroke="currentColor" stroke-width="2.800" stroke-linecap="round"/></symbol>
+    <symbol id="i-coin" viewBox="0 0 32 32"><circle cx="16" cy="17" r="13" fill="#d88a1c"/><circle cx="16" cy="15" r="13" fill="#ffcf4a"/><circle cx="16" cy="15" r="9.500" fill="#f5b52e"/><path d="M16 7q5 5 3 7 3 1 3 4 0 4-6 4t-6-4q0-3 3-4-2-2 3-7z" fill="#fff3c9"/></symbol>
+  </defs>
+</svg>
+
+<canvas id="stage" aria-hidden="true"></canvas>
+
+<main>
+  <section id="menu" class="screen" tabindex="-1" aria-label="Main menu">
+    <div class="menu-col">
+      <h1 class="logo" aria-label="Tidewick"><span aria-hidden="true" class="back">T<i>ı</i>dew<i>ı</i>ck</span><span aria-hidden="true" class="front">T<i>ı</i>dew<i>ı</i>ck</span></h1>
+      <p class="tag">Everything here washed in on a tide. So did you.</p>
+      <button class="btn main" data-go="create">Play</button>
+      <div class="row"><button class="btn" data-auth="login">Log in</button><button class="btn" data-auth="signup">Sign up</button></div>
+    </div>
+    <div class="menu-foot">
+      <button class="btn small" data-panel="settings">Settings</button><button class="btn small" data-panel="credits">Credits</button>
+      <button class="btn small ico" data-toggle="music" aria-pressed="false" aria-label="Music"><svg><use href="#i-note"/></svg></button><button class="btn small ico" data-toggle="sound" aria-pressed="false" aria-label="Sound"><svg><use href="#i-sound"/></svg></button>
+    </div>
+  </section>
+
+  <section id="loading" class="screen" tabindex="-1" aria-label="Loading screen">
+    <div class="sign load-sign"><p class="to" id="load-to">Sailing to</p><h2 id="load-name">Everhaven Plaza</h2><p>Heartlands</p></div>
+    <div class="load-foot"><p id="tip" class="tip"></p><div id="bar" role="progressbar" aria-label="Loading Everhaven Plaza" aria-valuemin="0" aria-valuemax="100"></div></div>
+  </section>
+
+  <section id="auth" class="screen" tabindex="-1" aria-label="Log in or sign up">
+    <div class="ticket">
+      <div class="ticket-main">
+        <div class="tabs" role="group" aria-label="Ticket type"><button data-auth="login">Log in</button><button data-auth="signup">Sign up</button><button data-auth="guest">Guest</button></div>
+        <h2 id="auth-title"></h2><p id="auth-sub"></p><form id="auth-form"></form>
+      </div>
+      <div class="stub" aria-hidden="true"><canvas id="stamp" width="260" height="260"></canvas><b>Tidewick Ferry</b><span id="stub-kind"></span><div class="punch"></div></div>
+    </div>
+    <button class="btn small back-btn" data-go="menu">Back to menu</button>
+  </section>
+
+  <section id="create" class="screen" tabindex="-1" aria-label="Create your character">
+    <div class="turn"><button class="btn small" id="turn">Turn around</button><button class="btn small" id="try">Try an emote</button><button class="btn small" id="shuffle">Surprise me</button><span id="try-name" class="sr" role="status"></span></div>
+    <div class="locker sign">
+      <h2>Who stepped off the ferry?</h2>
+      <label class="name">Name <input id="name" maxlength="14" value="Pim" autocomplete="off"></label>
+      <div class="tabs" id="look-tabs" role="group" aria-label="What to change"></div>
+      <div id="look-body" class="look-body"></div>
+      <div class="row end"><button class="btn small" data-go="menu">Back</button><button class="btn main" data-go="loading">Step ashore</button></div>
+    </div>
+  </section>
+
+  <section id="map" class="screen" tabindex="-1" aria-label="World map">
+    <div class="scroller" tabindex="-1"><div class="sheet" id="sheet"></div></div>
+    <div class="map-top"><div class="sign map-title"><h2>Tidewick Island</h2><p id="tide-line"></p></div><button class="btn small" id="tide-btn"></button><button class="btn small" data-go="room">Close map</button></div>
+    <div class="sign place" id="place" aria-live="polite" hidden></div>
+  </section>
+
+  <section id="game" class="screen" tabindex="-1" aria-label="Everhaven Plaza">
+    <div id="spots"></div>
+    <div id="bubble" role="status" hidden><canvas width="168" height="168" aria-hidden="true"></canvas><span id="bubble-text"></span></div>
+    <div class="hud right"><span class="coins"><svg aria-hidden="true"><use href="#i-coin"/></svg><b>340</b><span class="sr">coins</span></span><button class="btn small ico hint" data-panel="settings" aria-label="Settings"><svg><use href="#i-gear"/></svg></button></div>
+    <nav class="hud dock" aria-label="Game tools">
+      <button class="hint" data-pop="emotes" aria-label="Emotes" aria-expanded="false" aria-controls="emotes"><svg aria-hidden="true"><use href="#i-smile"/></svg></button>
+      <button class="hint" data-pop="actions" aria-label="Actions" aria-expanded="false" aria-controls="actions"><svg aria-hidden="true"><use href="#i-act"/></svg></button>
+      <button class="hint" id="throw" aria-label="Throw" aria-pressed="false"><svg aria-hidden="true"><use href="#i-throw"/></svg></button>
+      <form id="chat"><input maxlength="60" autocomplete="off" aria-label="Say something" placeholder="Chat"><button class="hint" aria-label="Say it"><svg aria-hidden="true"><use href="#i-send"/></svg></button></form>
+      <button class="hint me" data-panel="card" aria-label="My card"><canvas id="face" width="144" height="144" aria-hidden="true"></canvas></button>
+      <div id="emotes" class="pop" hidden></div><div id="actions" class="pop" hidden></div>
+    </nav>
+    <button class="hud hint map-btn" data-go="map" aria-label="Map"><svg aria-hidden="true"><use href="#i-map"/></svg></button>
+    <div id="game-tag" aria-hidden="true" hidden>Perfect Pour<small>Mini-game</small></div>
+    <div id="toast" role="status" hidden>Coming soon</div>
+  </section>
+
+  <section id="pour" class="screen" tabindex="-1" aria-label="Perfect Pour mini-game">
+    <button class="btn small pour-x" data-go="cafe">Leave</button>
+    <div id="taps" role="group" aria-label="Taps: hold to pour"></div><button id="drop" class="btn main" hidden>Drop it</button><p id="pour-say" class="sr" role="status"></p>
+    <div id="pour-card" class="sign" hidden></div>
+  </section>
+</main>
+
+<dialog id="panel" class="sign" aria-labelledby="panel-title"><header><h2 id="panel-title"></h2><button class="btn small" id="panel-close">Close</button></header><div id="panel-body"></div></dialog>
+
+<details id="review"><summary>Design screens</summary><div><button data-go="menu">Main menu</button><button data-go="loading">Loading</button><button data-go="auth">Log in and sign up</button><button data-go="create">Character creation</button><button data-go="map">World map</button><button data-go="game">Plaza</button><button data-go="cafe-loading">Café loading</button><button data-go="cafe">Café</button><button data-go="pour">Café mini-game</button></div></details>
+
+<script src="js/art.js"></script><script src="js/character.js"></script><script src="js/props.js"></script><script src="js/scene.js"></script><script src="js/world.js"></script>
+<script src="js/map.js"></script><script src="js/cafe.js"></script><script src="js/audio.js"></script><script src="js/main.js"></script>
+</body>
+</html>

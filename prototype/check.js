@@ -1,19 +1,14 @@
-// Run: node prototype/check.js
+// Run: node prototype/check.js   Walks everyone through a day, a meeting and a night without a browser window.
 const fs = require('fs'), vm = require('vm'), assert = require('assert');
-const src = ['art', 'character', 'props', 'scene', 'world', 'map', 'cafe'].map(f => fs.readFileSync(`${__dirname}/js/${f}.js`, 'utf8')).join('\n').replace(/'use strict';/g, '');
-const { PLACES, REGIONS, ROADS, HOW, ITEMS, SLOTS, HERO, trip, WALKS, SITES, DOORS, makePlaza, route, makeCafe, CAFE_SPOTS, DRINKS, TAPS, newPour, pourStart, pourDrop, swingAt, pourStep, pourStop, pourScore } = vm.runInNewContext(src + '\n;({ PLACES, REGIONS, ROADS, HOW, ITEMS, SLOTS, HERO, trip, WALKS, SITES, DOORS, makePlaza, route, makeCafe, CAFE_SPOTS, DRINKS, TAPS, newPour, pourStart, pourDrop, swingAt, pourStep, pourStop, pourScore })', { Math });
-const plaza = makePlaza(), walk = plaza.walk, start = [11.2, 12.6];
-for (const [id, name, go] of DOORS) { const e = route(walk, start, go).at(-1); assert(e && Math.hypot(e[0] - go[0], e[1] - go[1]) < .5, `player can reach ${name}`); assert(plaza.objs.find(o => o.id === id)?.hull, `${name} can be hovered`); }
-const room = makeCafe(); for (const [, name, go] of CAFE_SPOTS) { const e = route(room.walk, [1.9, 12.1], go).at(-1) || [1.9, 12.1]; assert(Math.hypot(e[0] - go[0], e[1] - go[1]) < .6, `player can reach ${name}`); }
-// play a whole round of Perfect Pour, letting go `late` glasses past each line
-const play = (late, tap = t => t) => { const G = newPour(); for (let i = 0; i < 1e5 && G.phase !== 'end'; i++) { if (G.phase === 'pour' && G.tap == null) pourStart(G, tap(DRINKS[G.cup].layers[G.layer][0])); if (G.phase === 'top' && G.at > .3 && Math.abs(swingAt(G) - late) < .02) pourDrop(G); pourStep(G, .004); if (G.tap != null && G.level >= DRINKS[G.cup].layers[G.layer][1] + late) pourStop(G); } assert(G.phase === 'end', 'a round always ends'); return pourScore(G); };
-assert(play(0).got === play(0).max, 'letting go at the line is perfect'); assert(play(.06).beans === 2, 'a little late is good'); assert(play(.3).beans === 1 && play(0, t => (t + 1) % 3).beans === 1, 'overfilling or the wrong tap earns least');
-assert(PLACES.filter(p => p.sample).length === 1 && PLACES.every(p => !p.region || REGIONS[p.region]), 'one sample place, valid regions');
-assert(ROADS.flatMap(r => r.slice(0, 2)).every(id => PLACES.some(p => p.id === id)), 'roads join real places');
-for (const [a, b] of ROADS) assert(WALKS[`${a}-${b}`] || HOW[b]?.startsWith('Its door'), `${a} to ${b} has a path on the map`);
-const indoors = id => HOW[id]?.startsWith('Its door'); // plaza buildings are part of the plaza on the map
-for (const p of PLACES) assert(indoors(p.id) ? !SITES[p.id] : SITES[p.id]?.hit.length > 2, `${p.name} is ${indoors(p.id) ? 'inside the plaza' : 'its own place'} on the map`);
-for (const p of PLACES) { const t = trip(p.id); assert(t[0] === 'plaza' && (p.sample || HOW[t[1]]), `${p.name} can be walked to from the plaza, with directions`); }
-for (const [k, v] of Object.entries(HERO)) if (SLOTS[k] && v && v[0] !== '#' && k !== 'hair') assert(ITEMS[v]?.slot === k, `${v} is a real ${k} item`);
-const doc = fs.readFileSync(`${__dirname}/../docs/LOCATION_CATALOGUE.md`, 'utf8'); for (const p of PLACES) assert(doc.includes(p.name), `${p.name} is in the catalogue`);
-console.log('ok');
+const src = ['three', 'town', 'people'].map(f => fs.readFileSync(`${__dirname}/js/${f}.js`, 'utf8')).join('\n');
+const pen = new Proxy({}, { get: (o, k) => k in o ? o[k] : () => ({ addColorStop() {} }), set: (o, k, v) => (o[k] = v, true) });
+const document = { createElement: () => ({ getContext: () => pen, style: {} }), createElementNS: () => ({ style: {} }) };
+const main = fs.readFileSync(`${__dirname}/js/main.js`, 'utf8'), step = main.slice(main.indexOf('function leave'), main.indexOf('// ---------- pointing'));
+const { town, folk, stepPerson, S, blocks, out } = vm.runInNewContext(`${src}\nconst S = { phase: 'day', cam: { yaw: 0 } }, HOLD = new Set(), mark = {}, scene = new THREE.Scene(), town = makeTown(scene), folk = FOLK.map((_, i) => makePerson(i)), me = folk[0];\n${step}\n({ town, folk, stepPerson, S, blocks: town.blocks, out: leave })`, { document, console, Math, performance, self: {} });
+const run = (sec, each) => { for (let i = 0; i < sec * 30; i++) { for (const p of folk) { stepPerson(p, 1 / 30); each && each(p); } } };
+folk.forEach((p, i) => p.G.position.set(Math.sin(i * 2.4) * 8, 0, Math.cos(i * 2.4) * 8));
+run(60, p => { const { x, z } = p.G.position; assert(Math.hypot(x, z) < 15.5, 'nobody leaves the square by day'); for (const [a, b, r] of blocks) assert(Math.hypot(x - a, z - b) > r - .05, `${p.name} walked into something`); });
+S.phase = 'meet'; folk.forEach(p => p.path = [town.seats[p.i].clone()]); run(14); for (const p of folk) assert(p.G.position.distanceTo(town.seats[p.i]) < .5, `${p.name} reaches the meeting`);
+S.phase = 'night'; folk.slice(1).forEach(p => p.path = [town.homes[p.home].front.clone(), town.homes[p.home].inside.clone()]); run(20); for (const p of folk.slice(1)) assert(p.in, `${p.name} gets home`);
+S.phase = 'day'; folk.forEach(out); run(6); for (const p of folk) assert(!p.in && p.G.visible && p.G.position.length() < 17, `${p.name} comes out again`);
+assert(new Set(folk.map(p => p.name)).size === 10 && town.homes.length === 10 && town.seats.length === 10, 'ten people, ten houses, ten seats'); console.log('ok');

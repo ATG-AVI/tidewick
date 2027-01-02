@@ -1,7 +1,7 @@
-# Tidewick
+# Hollowbell
 
-A browser-based 2.5D social world. Design stage only: this is a visual prototype, not the game.
+A 3D social mystery game for the browser, played with bots or with people. Design stage only: this is a visual prototype, not the game.
 
 Open `prototype/index.html` in a browser. Nothing to install.
 
-Design documents are in `docs/`.
+The plan is in `docs/GAME_DESIGN.md`. The earlier island game is kept in `old-tidewick/`.
